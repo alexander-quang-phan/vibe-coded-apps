@@ -1,0 +1,1419 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6fbf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d1117" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Subscription Leak Finder">
+<meta property="og:description" content="See what your subscriptions cost you a year. Your statement stays on your device.">
+<!-- Built from the Leak Finder source by tools/build-hosted.mjs. Edit the source, not this copy. -->
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Subscription Leak Finder</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Find every repeating charge in a bank statement and see what it costs you a year.">
+<style>
+/* One narrow column, like Trim on a phone: the yearly figure first, then the list, then the invite. */
+:root {
+  --bg: hsl(150 30% 98%);
+  --surface: hsl(0 0% 100% / 0.8);
+  --surface-solid: hsl(0 0% 100%);
+  --ink: hsl(222 47% 11%);
+  --muted: hsl(215 16% 40%);
+  --line: hsl(214 30% 87%);
+  --primary: hsl(158 64% 29%);
+  --primary-2: hsl(160 70% 22%);
+  --on-primary: hsl(0 0% 100%);
+  --accent: hsl(158 60% 93%);
+  --gold: hsl(40 92% 40%);
+  --gold-ink: hsl(34 90% 29%);
+  --gold-soft: hsl(44 92% 91%);
+  --amber: hsl(28 85% 33%);
+  --amber-soft: hsl(38 95% 91%);
+  --mesh-1: hsl(158 70% 84%);
+  --mesh-2: hsl(205 85% 88%);
+  --mesh-3: hsl(44 95% 85%);
+  --shadow: 0 1px 2px hsl(222 40% 20% / 0.06), 0 10px 28px hsl(158 40% 20% / 0.07);
+  --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: hsl(222 30% 7%); --surface: hsl(222 30% 10% / 0.74); --surface-solid: hsl(222 28% 11%);
+    --ink: hsl(210 40% 97%); --muted: hsl(215 18% 68%); --line: hsl(215 20% 19%);
+    --primary: hsl(158 64% 50%); --primary-2: hsl(160 70% 36%); --on-primary: hsl(222 30% 7%);
+    --accent: hsl(158 40% 15%); --gold: hsl(42 95% 60%); --gold-ink: hsl(42 95% 64%); --gold-soft: hsl(42 50% 14%);
+    --amber: hsl(38 92% 64%); --amber-soft: hsl(36 45% 14%);
+    --mesh-1: hsl(158 60% 22%); --mesh-2: hsl(215 60% 24%); --mesh-3: hsl(270 40% 24%);
+    --shadow: 0 1px 2px hsl(0 0% 0% / 0.3), 0 12px 32px hsl(0 0% 0% / 0.28);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: hsl(222 30% 7%); --surface: hsl(222 30% 10% / 0.74); --surface-solid: hsl(222 28% 11%);
+  --ink: hsl(210 40% 97%); --muted: hsl(215 18% 68%); --line: hsl(215 20% 19%);
+  --primary: hsl(158 64% 50%); --primary-2: hsl(160 70% 36%); --on-primary: hsl(222 30% 7%);
+  --accent: hsl(158 40% 15%); --gold: hsl(42 95% 60%); --gold-ink: hsl(42 95% 64%); --gold-soft: hsl(42 50% 14%);
+  --amber: hsl(38 92% 64%); --amber-soft: hsl(36 45% 14%);
+  --mesh-1: hsl(158 60% 22%); --mesh-2: hsl(215 60% 24%); --mesh-3: hsl(270 40% 24%);
+  --shadow: 0 1px 2px hsl(0 0% 0% / 0.3), 0 12px 32px hsl(0 0% 0% / 0.28);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink);
+  font: 15px/1.5 var(--sans); font-feature-settings: 'cv11', 'ss01', 'ss03'; -webkit-font-smoothing: antialiased;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0;
+}
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+:focus-visible { outline: 2.5px solid var(--primary); outline-offset: 2px; }
+
+.mesh { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.orb { position: absolute; width: 46vmax; height: 46vmax; border-radius: 50%; filter: blur(72px); opacity: 0.55; }
+.orb.a { background: var(--mesh-1); top: -18vmax; left: -14vmax; animation: drift-a 26s ease-in-out infinite alternate; }
+.orb.b { background: var(--mesh-2); top: 12vmax; right: -22vmax; animation: drift-b 32s ease-in-out infinite alternate; }
+.orb.c { background: var(--mesh-3); bottom: -24vmax; left: 18vmax; opacity: 0.4; animation: drift-a 38s ease-in-out infinite alternate-reverse; }
+@keyframes drift-a { to { transform: translate(6vmax, 4vmax) scale(1.08); } }
+@keyframes drift-b { to { transform: translate(-5vmax, 6vmax) scale(0.94); } }
+
+.wrap { position: relative; z-index: 1; max-width: 44rem; margin: 0 auto; padding-block: 20px 56px; display: grid; gap: 18px; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 10px; }
+.wordmark, .big {
+  background: linear-gradient(90deg, var(--primary), var(--gold)); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.wordmark { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.03em; }
+.tag {
+  font-size: 0.68rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted);
+  border: 1px solid var(--line); border-radius: 999px; padding: 3px 9px; background: var(--surface);
+}
+.safe {
+  display: inline-flex; align-items: center; gap: 6px; font-size: 0.78rem; font-weight: 600;
+  color: var(--primary); background: var(--accent); border-radius: 999px; padding: 5px 11px;
+}
+.safe svg { width: 14px; height: 14px; }
+
+.kicker { margin: 0; color: var(--muted); font-size: 0.9rem; font-weight: 600; }
+h1 {
+  margin: 2px 0 8px; font-size: clamp(1.85rem, 1.1rem + 3.2vw, 2.6rem); line-height: 1.08;
+  font-weight: 800; letter-spacing: -0.03em; text-wrap: balance;
+}
+.lede { margin: 0; color: var(--muted); max-width: 36em; }
+
+.card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 18px;
+  box-shadow: var(--shadow); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); min-width: 0;
+}
+.eyebrow { margin: 0 0 10px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+
+.drop {
+  display: grid; justify-items: center; gap: 6px; text-align: center; padding: 22px 14px;
+  border: 1.5px dashed var(--line); border-radius: 16px; transition: border-color .15s, background-color .15s;
+}
+.drop.over { border-color: var(--primary); background: var(--accent); }
+.drop svg { width: 28px; height: 28px; color: var(--primary); }
+.drop strong { font-size: 1.05rem; }
+.drop small { color: var(--muted); margin-bottom: 6px; }
+.btn {
+  appearance: none; border: 0; border-radius: 12px; min-height: 44px; padding: 10px 18px;
+  font: inherit; font-weight: 700; cursor: pointer; color: var(--ink); background: transparent;
+}
+.btn.primary { background: linear-gradient(135deg, var(--primary), var(--primary-2)); color: var(--on-primary); }
+.btn.primary:hover { filter: brightness(1.07); }
+.btn.quiet { color: var(--primary); padding-inline: 12px; }
+.btn.quiet:hover { background: var(--accent); }
+.ways { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 4px; margin-top: 10px; }
+.panel { margin-top: 12px; display: grid; gap: 10px; }
+textarea, input[type="text"], select {
+  font: inherit; color: var(--ink); background: var(--surface-solid); border: 1px solid var(--line);
+  border-radius: 12px; padding: 10px 12px; min-height: 44px; max-width: 100%;
+}
+textarea { width: 100%; min-height: 130px; resize: vertical; }
+#paste { font-family: var(--mono); font-size: 0.85rem; }
+details.help { margin-top: 12px; color: var(--muted); font-size: 0.9rem; }
+details.help summary, details.how summary { cursor: pointer; color: var(--ink); font-weight: 700; min-height: 44px; display: flex; align-items: center; }
+details.help p { margin: 6px 0 0; max-width: 40em; }
+
+.status { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 0.92rem; color: var(--muted); }
+.status .note { flex: 1 1 18rem; min-width: 0; }
+.example, .error { border-radius: 14px; padding: 11px 14px; font-size: 0.92rem; color: var(--ink); }
+.example { background: var(--gold-soft); }
+.error { background: var(--amber-soft); }
+.cols { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); }
+.cols label { display: grid; gap: 4px; font-size: 0.85rem; color: var(--muted); font-weight: 600; min-width: 0; }
+.cols select { width: 100%; }
+.colcard { margin-top: 10px; }
+
+.sum-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.sum-head .label { margin: 0; color: var(--muted); font-weight: 600; }
+.cur select { min-height: 38px; padding: 4px 8px; font-size: 0.85rem; }
+.big {
+  margin: 6px 0 6px; font-size: clamp(2.6rem, 1.4rem + 7vw, 4.4rem); line-height: 1; font-weight: 800;
+  letter-spacing: -0.04em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere;
+}
+.big small { font-size: 0.32em; letter-spacing: 0; font-weight: 700; color: var(--muted); -webkit-text-fill-color: var(--muted); }
+.per { margin: 0; color: var(--muted); }
+.per b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.keep { margin-top: 16px; display: grid; gap: 8px; }
+.keep p { margin: 0; }
+.keep strong { color: var(--gold-ink); font-size: 1.1rem; font-variant-numeric: tabular-nums; }
+.bar { height: 10px; border-radius: 999px; background: var(--accent); overflow: hidden; }
+.bar span {
+  display: block; height: 100%; width: 0; border-radius: inherit; position: relative; overflow: hidden;
+  background: linear-gradient(90deg, var(--primary), var(--gold)); transition: width .35s cubic-bezier(.22, 1, .36, 1);
+}
+.bar span::after {
+  content: ""; position: absolute; inset: 0; animation: shimmer 2.4s linear infinite;
+  background: linear-gradient(90deg, transparent, hsl(0 0% 100% / .45), transparent);
+}
+@keyframes shimmer { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+
+#lists { display: grid; gap: 18px; min-width: 0; }
+.block h2, .block summary h2 {
+  margin: 0; font-size: 0.74rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase;
+  color: var(--muted); display: inline-flex; align-items: baseline; gap: 8px;
+}
+.block > h2 { margin-bottom: 10px; }
+.count { letter-spacing: 0; font-variant-numeric: tabular-nums; color: var(--ink); }
+details.block > summary { cursor: pointer; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; min-height: 44px; margin-bottom: 6px; }
+.list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.row {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 14px; align-items: start;
+  padding: 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface-solid);
+}
+.row.cancel { background: var(--gold-soft); border-color: transparent; }
+.row.cancel .row-cost .nums { color: var(--gold-ink); }
+.row.quiet { background: transparent; }
+.row-name { font-weight: 700; overflow-wrap: anywhere; }
+.row-meta, .reason { color: var(--muted); font-size: 0.88rem; overflow-wrap: anywhere; }
+.row-cost { text-align: right; white-space: nowrap; }
+.row-cost .nums { font-weight: 800; font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+.row-cost small { display: block; color: var(--muted); font-size: 0.75rem; }
+.row-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 8px; }
+.tick {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px 0 11px;
+  border-radius: 12px; border: 1px solid var(--line); cursor: pointer; font-weight: 600; user-select: none;
+}
+.tick input { width: 18px; height: 18px; margin: 0; accent-color: var(--gold); }
+.tick:has(input:checked) { border-color: var(--gold); color: var(--gold-ink); }
+.ghost {
+  appearance: none; background: transparent; border: 0; color: var(--muted); font: inherit; font-size: 0.9rem;
+  min-height: 44px; padding: 0 10px; border-radius: 12px; cursor: pointer;
+}
+.ghost:hover { color: var(--ink); background: var(--accent); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  appearance: none; border: 1px solid var(--line); background: var(--surface-solid); color: var(--ink);
+  border-radius: 999px; min-height: 44px; padding: 0 15px; font: inherit; font-weight: 600; cursor: pointer;
+}
+.chip:hover { border-color: var(--primary); color: var(--primary); }
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--primary); color: var(--primary); }
+.badge { display: inline-block; margin-top: 6px; margin-right: 6px; font-size: 0.78rem; font-weight: 700; border-radius: 999px; padding: 2px 9px; }
+.badge.up { background: var(--amber-soft); color: var(--amber); }
+.badge.down, .badge.you { background: var(--accent); color: var(--primary); }
+.m-name { width: 100%; font-weight: 700; }
+.m-fields { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+.m-amount { width: 7.5rem; font-variant-numeric: tabular-nums; }
+.add { margin-top: 10px; }
+.add .chips { margin-top: 4px; }
+.empty { margin: 0; color: var(--muted); }
+
+.invite h2 { margin: 0 0 6px; font-size: 1.3rem; letter-spacing: -0.02em; }
+.invite p { margin: 0; color: var(--muted); max-width: 38em; }
+.points { list-style: none; padding: 0; margin: 12px 0 14px; display: grid; gap: 8px; }
+.points li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 8px; align-items: start; }
+.points svg { width: 18px; height: 18px; color: var(--primary); margin-top: 2px; }
+.fine { margin-bottom: 10px !important; color: var(--ink) !important; font-weight: 600; }
+.msg { min-height: 92px; }
+.copy-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 10px; }
+.copied { color: var(--primary); font-weight: 600; font-size: 0.9rem; }
+details.how ul { margin: 4px 0 4px; padding-left: 1.1rem; color: var(--muted); display: grid; gap: 6px; max-width: 40em; }
+footer { text-align: center; color: var(--muted); font-size: 0.85rem; padding-top: 4px; }
+footer b { color: var(--ink); }
+.confetti { position: fixed; inset: 0; pointer-events: none; z-index: 50; }
+@media (max-width: 420px) {
+  .card { padding: 15px; border-radius: 18px; }
+  .row { padding: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .orb, .bar span::after { animation: none; }
+  .bar span, .drop { transition: none; }
+}
+</style>
+</head>
+<body>
+<div class="mesh" aria-hidden="true"><div class="orb a"></div><div class="orb b"></div><div class="orb c"></div></div>
+<main class="wrap">
+  <header class="top">
+    <div class="brand"><span class="wordmark">Trim</span><span class="tag">Leak Finder</span></div>
+    <span class="safe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>Runs on your device</span>
+  </header>
+
+  <section>
+    <p class="kicker">A free tool from Trim</p>
+    <h1>What do your subscriptions cost you a year?</h1>
+    <p class="lede">Drop in a bank statement and see every charge that repeats, what it adds up to over a year, and what you’d keep by cancelling the ones you forgot about.</p>
+  </section>
+
+  <section class="card" aria-label="Your statement">
+    <div class="drop" id="drop">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"></path><path d="m7 9 5-5 5 5"></path><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"></path></svg>
+      <strong>Drop your bank statement here</strong>
+      <small>A CSV file from your banking app or online banking</small>
+      <button class="btn primary" type="button" data-act="choose">Choose a file</button>
+      <input id="file" type="file" accept=".csv,.txt,.tsv,text/csv,text/plain" hidden>
+    </div>
+    <div class="ways">
+      <button class="btn quiet" type="button" data-act="show-paste" aria-expanded="false">Paste rows instead</button>
+      <button class="btn quiet" type="button" data-act="list-mode">No file? Pick from a list</button>
+      <button class="btn quiet" type="button" data-act="sample" id="try-sample">Show the example again</button>
+    </div>
+    <div class="panel" id="paste-panel" hidden>
+      <label class="eyebrow" for="paste">Paste rows from a statement</label>
+      <textarea id="paste" placeholder="Copy the rows from your statement and paste them here, with the date, description and amount on each line."></textarea>
+      <div><button class="btn primary" type="button" data-act="run-paste">Find subscriptions</button></div>
+    </div>
+    <details class="help">
+      <summary>Where do I find the file?</summary>
+      <p>In your banking app or online banking, look for Statements, then Export or Download, and choose CSV. Pick the last 12 months if you can, because yearly subscriptions only show up in a longer statement.</p>
+      <p>Your statement is read by this page, in your browser. It isn’t uploaded or saved anywhere, and it’s gone when you close the tab.</p>
+    </details>
+  </section>
+
+  <div id="status"></div>
+  <section class="card summary" id="summary" aria-live="polite"></section>
+  <div id="lists"></div>
+
+  <section class="card invite" aria-labelledby="invite-title">
+    <h2 id="invite-title">Keep them in check with Trim</h2>
+    <p>Trim is a budget app built to feel encouraging, with streaks and levels instead of red warnings. Log a purchase in three taps and it keeps watch for you.</p>
+    <ul class="points">
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg><span>It spots repeating charges in the spending you log.</span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg><span>When a charge comes in near its usual date, it asks “Is this your Netflix subscription?”</span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg><span>Cancel one and it shows what you’ve saved over a year.</span></li>
+    </ul>
+    <p class="fine">Trim is invite-only for now. Copy this message and send it to the person who shared this page with you.</p>
+    <label class="sr" for="invite-msg">Message asking for an invite</label>
+    <textarea id="invite-msg" class="msg"></textarea>
+    <div class="copy-row">
+      <button class="btn primary" type="button" data-act="copy">Copy message</button>
+      <span class="copied" id="copy-status" aria-live="polite"></span>
+    </div>
+  </section>
+
+  <details class="card how">
+    <summary>How it works</summary>
+    <ul>
+      <li>Your statement is read by this page, in your browser. It isn’t uploaded or saved anywhere, and it’s gone when you close the tab.</li>
+      <li>A charge counts as repeating when it comes back about a month apart (give or take 5 days) or a year apart, for a similar amount (within 10%). That’s the same rule Trim uses.</li>
+      <li>Services like Netflix count after two charges. Anything else needs three charges for the same amount, and shops you visit often only go under “Worth a look”, because a weekly shop can line up by chance.</li>
+      <li>Rent, bills, transfers, cash and savings aren’t counted. You can count any of them yourself.</li>
+      <li>The yearly figure uses the latest price: 12 times a monthly price, or 52 times a weekly one.</li>
+    </ul>
+  </details>
+
+  <footer><b>Trim</b> · Trim your spending. Grow your savings.</footer>
+</main>
+<script id="leak-core">
+// The Leak Finder's logic: reads a bank statement CSV and finds the charges that repeat.
+// Pure functions only (no page access), so the tests in tests/ can run this exact block.
+var LeakCore = (function () {
+  'use strict';
+
+  var DAY_MS = 86400000;
+  var round2 = function (n) { return Math.round(n * 100) / 100; };
+  var pad2 = function (n) { return String(n).padStart(2, '0'); };
+
+  // ---------- days: whole days since 1 Jan 1970 (UTC), so a time zone can never move a charge ----------
+  function dayOf(y, m, d) {
+    var t = Date.UTC(y, m - 1, d);
+    var dt = new Date(t);
+    if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d) return null;
+    return t / DAY_MS;
+  }
+  function dayParts(day) {
+    var dt = new Date(day * DAY_MS);
+    return { y: dt.getUTCFullYear(), m: dt.getUTCMonth() + 1, d: dt.getUTCDate() };
+  }
+  function todayDay() {
+    var now = new Date();
+    return dayOf(now.getFullYear(), now.getMonth() + 1, now.getDate());
+  }
+  var MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function formatDay(day, withYear) {
+    var p = dayParts(day);
+    return p.d + ' ' + MONTH_NAMES[p.m - 1] + (withYear ? ' ' + p.y : '');
+  }
+  var MONTHS = { JAN: 1, FEB: 2, MAR: 3, APR: 4, MAY: 5, JUN: 6, JUL: 7, AUG: 8, SEP: 9, OCT: 10, NOV: 11, DEC: 12 };
+  var FULL_MONTH = /^(JAN(UARY)?|FEB(RUARY)?|MAR(CH)?|APR(IL)?|MAY|JUNE?|JULY?|AUG(UST)?|SEPT?(EMBER)?|OCT(OBER)?|NOV(EMBER)?|DEC(EMBER)?)$/;
+  function monthNum(word) {
+    var w = String(word).toUpperCase();
+    return FULL_MONTH.test(w) ? MONTHS[w.slice(0, 3)] : null;
+  }
+  var year4 = function (y) { return y.length <= 2 ? 2000 + Number(y) : Number(y); };
+
+  function parseDate(value, order) {
+    if (value == null) return null;
+    var s = String(value).trim();
+    var m = s.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})(?=$|[T\s])/);
+    if (m) return dayOf(+m[1], +m[2], +m[3]);
+    m = s.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4}|\d{2})(?=$|[T\s,])/);
+    if (m) {
+      var a = +m[1], b = +m[2], y = year4(m[3]);
+      return order === 'MDY' ? dayOf(y, a, b) : dayOf(y, b, a);
+    }
+    m = s.match(/^(\d{1,2})[\s\-/.]+([A-Za-z]{3,9})\.?[\s\-/.,]+(\d{4}|\d{2})(?=$|[T\s,])/);
+    if (m) { var mo = monthNum(m[2]); return mo ? dayOf(year4(m[3]), mo, +m[1]) : null; }
+    m = s.match(/^([A-Za-z]{3,9})\.?\s+(\d{1,2}),?\s+(\d{4})(?=$|[T\s,])/);
+    if (m) { var mo2 = monthNum(m[1]); return mo2 ? dayOf(+m[3], mo2, +m[2]) : null; }
+    return null;
+  }
+
+  // Day-first unless some date proves otherwise; ISO files say so themselves.
+  function guessDateOrder(values, fallback) {
+    var iso = false, dayFirst = false, monthFirst = false;
+    (values || []).forEach(function (v) {
+      var s = String(v == null ? '' : v).trim();
+      if (/^\d{4}[-/.]\d{1,2}[-/.]\d{1,2}/.test(s)) { iso = true; return; }
+      var m = s.match(/^(\d{1,2})[-/.](\d{1,2})[-/.]\d{2,4}/);
+      if (!m) return;
+      if (+m[1] > 12) dayFirst = true;
+      if (+m[2] > 12) monthFirst = true;
+    });
+    if (dayFirst && !monthFirst) return 'DMY';
+    if (monthFirst && !dayFirst) return 'MDY';
+    if (iso && !dayFirst && !monthFirst) return 'YMD';
+    return fallback || 'DMY';
+  }
+
+  // ---------- money ----------
+  function parseAmount(value, decimalComma) {
+    if (value == null) return null;
+    var t = String(value).trim().replace(/−/g, '-');
+    if (!t) return null;
+    var neg = false;
+    if (/^\(.*\)$/.test(t)) { neg = true; t = t.slice(1, -1).trim(); }
+    var drcr = t.match(/(?:\s+|(?<=\d))(DR|CR)\.?$/i);
+    if (drcr) { if (drcr[1].toUpperCase() === 'DR') neg = !neg; t = t.slice(0, drcr.index).trim(); }
+    t = t.replace(/A\$/g, '').replace(/zł/gi, '').replace(/[£$€₫]/g, '')
+      .replace(/\b(GBP|USD|EUR|PLN|AUD|VND|CHF)\b/gi, '').replace(/[\s  ]+/g, ' ').trim();
+    if (/^[-+]/.test(t)) { if (t[0] === '-') neg = !neg; t = t.slice(1).trim(); }
+    else if (/[-+]$/.test(t)) { if (t[t.length - 1] === '-') neg = !neg; t = t.slice(0, -1).trim(); }
+    if (!/^\d(?:[\d ,.'’]*\d)?$/.test(t)) return null;
+    var commas = (t.match(/,/g) || []).length;
+    var dots = (t.match(/\./g) || []).length;
+    var dec = -1;
+    if (commas && dots) dec = Math.max(t.lastIndexOf(','), t.lastIndexOf('.'));
+    else if (commas === 1 && /,\d{1,2}$/.test(t)) dec = t.lastIndexOf(',');
+    else if (dots === 1 && !(decimalComma && /\.\d{3}$/.test(t))) dec = t.lastIndexOf('.');
+    var whole = dec >= 0 ? t.slice(0, dec) : t;
+    var frac = dec >= 0 ? t.slice(dec + 1) : '';
+    if (frac && !/^\d+$/.test(frac)) return null;
+    var groups = whole.split(/[ ,.'’]/);
+    if (groups.length > 1) {
+      if (!/^\d{1,3}$/.test(groups[0])) return null;
+      for (var i = 1; i < groups.length; i++) if (!/^\d{3}$/.test(groups[i])) return null;
+    } else if (!/^\d+$/.test(whole)) return null;
+    var n = Number(groups.join('') + (frac ? '.' + frac : ''));
+    if (!isFinite(n)) return null;
+    return neg ? -n : n;
+  }
+
+  function costs(amount, cadence) {
+    if (cadence === 'yearly') return { monthly: round2(amount / 12), yearly: round2(amount) };
+    if (cadence === 'weekly') return { monthly: round2(amount * 52 / 12), yearly: round2(amount * 52) };
+    return { monthly: round2(amount), yearly: round2(amount * 12) };
+  }
+
+  function guessCurrency(text) {
+    var t = String(text || '');
+    if (/\bPLN\b|zł/i.test(t)) return 'PLN';
+    if (/£|\bGBP\b/.test(t)) return 'GBP';
+    if (/€|\bEUR\b/.test(t)) return 'EUR';
+    if (/\bAUD\b|A\$/.test(t)) return 'AUD';
+    if (/\bVND\b|₫/.test(t)) return 'VND';
+    if (/\bUSD\b|\$/.test(t)) return 'USD';
+    return null;
+  }
+
+  // ---------- the file itself ----------
+  function decodeBytes(input) {
+    var bytes = input instanceof Uint8Array ? input : new Uint8Array(input);
+    var text;
+    try { text = new TextDecoder('utf-8', { fatal: true }).decode(bytes); }
+    catch (e) { text = new TextDecoder('windows-1252').decode(bytes); }
+    return text.replace(/^﻿/, '');
+  }
+
+  function splitRows(text, delim) {
+    var rows = [], row = [], field = '', quoted = false;
+    for (var i = 0; i < text.length; i++) {
+      var c = text[i];
+      if (quoted) {
+        if (c === '"') {
+          if (text[i + 1] === '"') { field += '"'; i++; } else quoted = false;
+        } else field += c;
+      } else if (c === '"' && field.trim() === '') { quoted = true; field = ''; }
+      else if (c === delim) { row.push(field.trim()); field = ''; }
+      else if (c === '\n' || c === '\r') {
+        if (c === '\r' && text[i + 1] === '\n') i++;
+        row.push(field.trim()); rows.push(row); row = []; field = '';
+      } else field += c;
+    }
+    if (field.trim() !== '' || row.length) { row.push(field.trim()); rows.push(row); }
+    return rows.filter(function (r) { return r.some(function (v) { return v !== ''; }); });
+  }
+
+  // The delimiter that splits the most rows into the same number of fields.
+  function detectDelimiter(text) {
+    var sample = text.split(/\r?\n/).filter(function (l) { return l.trim(); }).slice(0, 60).join('\n');
+    var best = ',', bestScore = 0;
+    [',', ';', '\t', '|'].forEach(function (d) {
+      var counts = {};
+      splitRows(sample, d).forEach(function (r) { if (r.length > 1) counts[r.length] = (counts[r.length] || 0) + 1; });
+      Object.keys(counts).forEach(function (k) {
+        var score = counts[k] * Math.min(Number(k), 10);
+        if (score > bestScore) { bestScore = score; best = d; }
+      });
+    });
+    return best;
+  }
+
+  function parseCSV(text) {
+    var t = String(text || '').replace(/^﻿/, '');
+    var delimiter = null;
+    var sep = t.match(/^sep=(.)\r?\n/i);
+    if (sep) { delimiter = sep[1]; t = t.slice(sep[0].length); }
+    if (!delimiter) delimiter = detectDelimiter(t);
+    return { rows: splitRows(t, delimiter), delimiter: delimiter };
+  }
+
+  function plain(s) {
+    return String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, '')
+      .replace(/ł/g, 'l').replace(/Ł/g, 'L').toUpperCase();
+  }
+  var words = function (s) { return plain(s).replace(/['’`]/g, '').replace(/[^A-Z0-9]+/g, ' ').trim(); };
+
+  var HINT = {
+    date: /\b(date|data|datum|fecha|posted|posting|started|completed|booking)\b/,
+    name: /^(name|merchant|merchant name|counter party|counterparty|payee|payee name|kontrahent|odbiorca|beneficiary)$/,
+    desc: /\b(description|desc|details|narrative|memo|reference|particulars|opis|tytul)\b/,
+    out: /\b(paid out|money out|debit|debits|withdrawals?|spent|outgoing|obciazenia|wydatki)\b/,
+    in: /\b(paid in|money in|credit|credits|deposits?|incoming|uznania|wplywy)\b/,
+    amount: /\b(amount|value|kwota|betrag|importe|montant|sum|total)\b/,
+    balance: /\b(balance|saldo|running)\b/,
+    type: /^(type|transaction type|typ|typ transakcji|typ operacji|payment type)$/,
+    avoid: /\b(local|original|foreign|fee|fees|fx|exchange|tax|vat)\b/,
+  };
+  var hintOf = function (h) { return plain(h).toLowerCase().replace(/[^a-z]+/g, ' ').trim(); };
+
+  function isDateCell(v) { return parseDate(v, 'DMY') != null || parseDate(v, 'MDY') != null; }
+
+  function looksLikeData(row, dc) {
+    if (row.length < 3) return false;
+    var dateAt = -1;
+    for (var i = 0; i < row.length; i++) if (isDateCell(row[i])) { dateAt = i; break; }
+    if (dateAt < 0) return false;
+    for (var j = 0; j < row.length; j++) if (j !== dateAt && parseAmount(row[j], dc) != null) return true;
+    return false;
+  }
+
+  function colList(cols) {
+    return cols.map(function (p) { return { index: p.index, label: p.label, example: p.example }; });
+  }
+
+  // opts: { dateOrder, outSign, defaultOrder, use: { date, name, desc, amount, out, in } }
+  function readStatement(text, opts) {
+    opts = opts || {};
+    var parsed = parseCSV(text || '');
+    var rows = parsed.rows, dc = parsed.delimiter === ';';
+
+    // Banks put a preamble above the transactions; they start where three rows in a row hold a date and an amount.
+    var start = -1;
+    for (var i = 0; i < rows.length && start < 0; i++) {
+      if (!looksLikeData(rows[i], dc)) continue;
+      var ok = true;
+      for (var k = i + 1; k < Math.min(i + 3, rows.length); k++) {
+        if (rows[k].length !== rows[i].length || !looksLikeData(rows[k], dc)) { ok = false; break; }
+      }
+      if (ok) start = i;
+    }
+    if (start < 0) return { error: 'no-rows' };
+
+    var width = rows[start].length;
+    var header = null;
+    var before = start > 0 ? rows[start - 1] : null;
+    if (before && before.length === width && before.some(function (c) { return /[A-Z]/.test(plain(c)); }) &&
+        before.every(function (c) { return !isDateCell(c) && parseAmount(c, dc) == null; })) header = before;
+    var data = rows.slice(start).filter(function (r) { return r.length === width; });
+
+    var cols = [];
+    for (var j = 0; j < width; j++) {
+      var p = { index: j, label: header && header[j] ? header[j] : 'Column ' + (j + 1), hint: header ? hintOf(header[j]) : '',
+        filled: 0, dates: 0, nums: 0, decimals: 0, neg: 0, letters: 0, length: 0, distinct: new Set(), example: '' };
+      data.slice(0, 800).forEach(function (r) {
+        var v = r[j];
+        if (!v) return;
+        p.filled++;
+        p.length += v.length;
+        if (!p.example) p.example = v;
+        if (isDateCell(v)) p.dates++;
+        var a = parseAmount(v, dc);
+        if (a != null) { p.nums++; if (/[.,]\d{1,2}\b/.test(v)) p.decimals++; if (a < 0) p.neg++; }
+        if (/[A-Z]{2,}/.test(plain(v))) p.letters++;
+        if (p.distinct.size < 60) p.distinct.add(v);
+      });
+      cols.push(p);
+    }
+
+    var use = opts.use || {};
+    var byIndex = function (n) { return n == null || n < 0 || n >= width ? null : cols[n]; };
+    var isDate = function (c) { return c.filled > 0 && c.dates / c.filled >= 0.8; };
+    var isNum = function (c) { return c.filled > 0 && c.nums / c.filled >= 0.9; };
+    var isText = function (c) { return c.filled > 0 && c.letters / c.filled >= 0.5; };
+
+    var dateCol = byIndex(use.date);
+    if (!dateCol) {
+      var ds = cols.filter(isDate);
+      dateCol = ds.find(function (c) { return HINT.date.test(c.hint); }) || ds[0] || null;
+    }
+    if (!dateCol) return { error: 'no-date', columns: colList(cols) };
+
+    var mode = null, amountCol = null, outCol = null, inCol = null;
+    if (use.amount != null) { mode = 'single'; amountCol = byIndex(use.amount); }
+    else if (use.out != null || use.in != null) { mode = 'split'; outCol = byIndex(use.out); inCol = byIndex(use.in); }
+    else {
+      var usable = function (c) { return c !== dateCol && !HINT.balance.test(c.hint); };
+      if (header) {
+        var amt = cols.filter(function (c) {
+          return usable(c) && isNum(c) && HINT.amount.test(c.hint) && !HINT.avoid.test(c.hint) && !HINT.out.test(c.hint) && !HINT.in.test(c.hint);
+        });
+        var outs = cols.filter(function (c) { return usable(c) && (isNum(c) || !c.filled) && HINT.out.test(c.hint); });
+        var ins = cols.filter(function (c) { return usable(c) && (isNum(c) || !c.filled) && HINT.in.test(c.hint); });
+        if (amt.length) { mode = 'single'; amountCol = amt[0]; }
+        else if (outs.length) { mode = 'split'; outCol = outs[0]; inCol = ins[0] || null; }
+      }
+      if (!mode) {
+        // No helpful header: a column of numbers with pennies that isn't the same on every row.
+        var cands = cols.filter(function (c) { return usable(c) && isNum(c) && c.decimals / c.nums >= 0.5 && c.distinct.size > 1; });
+        amountCol = cands.find(function (c) { return c.neg > 0 && c.neg < c.nums; }) || cands[0] || null;
+        if (amountCol) mode = 'single';
+      }
+    }
+    if (!mode || (mode === 'single' && !amountCol) || (mode === 'split' && !outCol && !inCol)) {
+      return { error: 'no-amount', columns: colList(cols) };
+    }
+
+    var taken = [dateCol, amountCol, outCol, inCol].filter(Boolean);
+    var textCols = cols.filter(function (c) { return taken.indexOf(c) < 0 && isText(c); });
+    var nameCol = null, descCol = null;
+    if (use.desc != null) { descCol = byIndex(use.desc); nameCol = byIndex(use.name); }
+    else {
+      nameCol = header ? textCols.find(function (c) { return HINT.name.test(c.hint); }) || null : null;
+      descCol = header ? textCols.find(function (c) { return HINT.desc.test(c.hint); }) || null : null;
+    }
+    var typeCol = header ? cols.find(function (c) { return taken.indexOf(c) < 0 && HINT.type.test(c.hint); }) || null : null;
+    if (!descCol) {
+      var rest = textCols.filter(function (c) { return c !== nameCol && c !== typeCol; });
+      rest.sort(function (a, b) { return b.distinct.size - a.distinct.size || b.length / b.filled - a.length / a.filled; });
+      descCol = rest[0] || nameCol || null;
+    }
+    if (!descCol && !nameCol) return { error: 'no-description', columns: colList(cols) };
+
+    var order = opts.dateOrder || guessDateOrder(data.map(function (r) { return r[dateCol.index]; }), opts.defaultOrder);
+
+    var outSign = null;
+    if (mode === 'single') {
+      if (opts.outSign === 1 || opts.outSign === -1) outSign = opts.outSign;
+      else {
+        var seen = 0, negs = 0;
+        data.forEach(function (r) { var v = parseAmount(r[amountCol.index], dc); if (v) { seen++; if (v < 0) negs++; } });
+        outSign = negs > seen / 2 ? -1 : 1;
+      }
+    }
+
+    var transactions = [];
+    var skipped = rows.length - start - data.length;
+    data.forEach(function (r) {
+      var day = parseDate(r[dateCol.index], order);
+      var amount = null;
+      if (mode === 'single') {
+        var v = parseAmount(r[amountCol.index], dc);
+        if (v != null) amount = outSign === -1 ? -v : v;
+      } else {
+        var o = outCol ? parseAmount(r[outCol.index], dc) : null;
+        var n = inCol ? parseAmount(r[inCol.index], dc) : null;
+        if (o) amount = Math.abs(o); else if (n) amount = -Math.abs(n); else if (o === 0 || n === 0) amount = 0;
+      }
+      if (day == null || amount == null) { skipped++; return; }
+      var nameVal = nameCol ? r[nameCol.index] : '';
+      var descVal = descCol ? r[descCol.index] : '';
+      transactions.push({ day: day, name: nameVal || descVal, desc: descVal, type: typeCol ? r[typeCol.index] : '',
+        amount: round2(amount), named: !!nameVal });
+    });
+    if (!transactions.length) return { error: 'no-rows', columns: colList(cols) };
+
+    var startDay = Infinity, endDay = -Infinity;
+    transactions.forEach(function (t) { if (t.day < startDay) startDay = t.day; if (t.day > endDay) endDay = t.day; });
+    return {
+      transactions: transactions, skipped: skipped, header: header, mode: mode, outSign: outSign, dateOrder: order,
+      columns: colList(cols), startDay: startDay, endDay: endDay, currency: guessCurrency(text),
+      use: { date: dateCol.index, name: nameCol ? nameCol.index : null, desc: descCol ? descCol.index : null,
+        amount: amountCol ? amountCol.index : null, out: outCol ? outCol.index : null, in: inCol ? inCol.index : null },
+    };
+  }
+
+  // ---------- merchants ----------
+  var NOISE = new Set(('CARD PAYMENT PAYMENTS PURCHASE PURCHASES DEBIT DIRECT DD DDR SO STO STANDING ORDER BGC BP FPO FPI ' +
+    'FPS FASTER TFR DEB VIS VISA MASTERCARD MC POS CHIP PIN CONTACTLESS ONLINE WWW COM CO UK GB GBR LTD LIMITED PLC INC ' +
+    'LLC CORP EU SARL BV GMBH IE LU NL SE US USA LONDON LDN DUBLIN LUXEMBOURG STOCKHOLM AMSTERDAM TO FROM FOR REF THE ' +
+    'BILL BILLS HELP SUBSCRIPTION SUBSCR MEMBERSHIP RECURRING TRANSACTION NET ORG INFO APP PAY PRZELEW ZEWNETRZNY ' +
+    'WYCHODZACY PLATNOSC KARTA KARTY ZAKUP PRZY UZYCIU TRANSAKCJA BEZGOTOWKOWA BLIK ZLECENIE STALE OPERACJA').split(' '));
+  var KEEP_WITH_DIGITS = new Set(['O2', '1PASSWORD']);
+  var PREFIX = /^\s*(?:PAYPAL|PP|SQ|SUMUP|SUM UP|IZ|IZETTLE|ZTL|ZETTLE|CRV|SP|TST|GOOGLE|GOOG|PADDLE|DNH|FS|LS)\s*\*\s*/;
+  var DATE_BITS = [
+    /\bON\s+\d{1,2}\s*(?:JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEPT?|OCT|NOV|DEC)\b/g,
+    /\b\d{1,2}(?:ST|ND|RD|TH)?\s?(?:JAN(?:UARY)?|FEB(?:RUARY)?|MAR(?:CH)?|APR(?:IL)?|MAY|JUNE?|JULY?|AUG(?:UST)?|SEPT?(?:EMBER)?|OCT(?:OBER)?|NOV(?:EMBER)?|DEC(?:EMBER)?)\b(?:\s?\d{2,4}\b)?/g,
+  ];
+
+  // The merchant inside a bank description: the same idea as Trim's normaliseMerchant (first two words),
+  // with the noise banks add stripped first. Apostrophes vanish rather than splitting a word.
+  function merchantKey(raw) {
+    if (!raw) return null;
+    var s = plain(raw).replace(/['’`]/g, '').replace(PREFIX, '').replace(/\b(?:APPLE|GOOGLE)\s+PAY\b/g, ' ');
+    DATE_BITS.forEach(function (re) { s = s.replace(re, ' '); });
+    var toks = s.replace(/[^A-Z0-9]+/g, ' ').split(' ').filter(function (w) {
+      if (!w) return false;
+      if (KEEP_WITH_DIGITS.has(w)) return true;
+      return !/\d/.test(w) && w.length > 1 && !NOISE.has(w);
+    });
+    return toks.length ? toks.slice(0, 2).join(' ') : null;
+  }
+
+  // [shown name, pattern, 1 = sold only as a subscription (so one charge is worth asking about)]
+  var BRANDS = [
+    ['Netflix', /\bNETFLIX\b/, 1], ['Spotify', /\bSPOTIFY\b/, 1], ['Disney+', /\bDISNEY/, 1],
+    ['Amazon Prime', /\bAMAZON PRIME\b|\bPRIME VIDEO\b|\bAMZN PRIME\b|\bPRIME MEMBER/, 1],
+    ['Audible', /\bAUDIBLE\b/, 1], ['Kindle Unlimited', /\bKINDLE UNL/, 1], ['YouTube Premium', /\bYOUTUBE/, 1],
+    ['Google One', /\bGOOGLE ONE\b|\bGOOGLE STORAGE\b/, 1], ['iCloud+', /\bICLOUD\b/, 1], ['Apple Music', /\bAPPLE MUSIC\b/, 1],
+    ['Apple TV+', /\bAPPLE TV\b/, 1], ['Apple One', /\bAPPLE ONE\b/, 1], ['Apple', /\bAPPLE\b|\bITUNES\b/, 0],
+    ['NOW', /\bNOW ?TV\b|\bNOWTV\b/, 1], ['Paramount+', /\bPARAMOUNT/, 1], ['DAZN', /\bDAZN\b/, 1], ['BritBox', /\bBRITBOX\b/, 1],
+    ['Crunchyroll', /\bCRUNCHYROLL\b/, 1], ['Tidal', /\bTIDAL\b/, 1], ['Deezer', /\bDEEZER\b/, 1],
+    ['Xbox Game Pass', /\bXBOX\b|\bGAME ?PASS\b/, 1], ['PlayStation Plus', /\bPLAYSTATION PLUS\b|\bPS PLUS\b/, 1],
+    ['PlayStation', /\bPLAYSTATION\b|\bPSN\b|\bSONY INTERACTIVE\b/, 0], ['Nintendo', /\bNINTENDO\b/, 0], ['Sky', /\bSKY\b/, 0],
+    ['Adobe', /\bADOBE\b/, 1], ['Microsoft 365', /\bMICROSOFT 365\b|\bOFFICE 365\b|\bMSFT 365\b/, 1],
+    ['Microsoft', /\bMICROSOFT\b|\bMSFT\b/, 0], ['Dropbox', /\bDROPBOX\b/, 1], ['ChatGPT', /\bOPENAI\b|\bCHATGPT\b/, 1],
+    ['Claude', /\bANTHROPIC\b|\bCLAUDE AI\b/, 1], ['Midjourney', /\bMIDJOURNEY\b/, 1], ['Canva', /\bCANVA\b/, 1],
+    ['Notion', /\bNOTION\b/, 1], ['Grammarly', /\bGRAMMARLY\b/, 1], ['Duolingo', /\bDUOLINGO\b/, 1],
+    ['Headspace', /\bHEADSPACE\b/, 1], ['Calm', /\bCALM COM\b|\bCALM APP\b/, 1], ['Strava', /\bSTRAVA\b/, 1],
+    ['Peloton', /\bPELOTON\b/, 1], ['PureGym', /\bPURE ?GYM\b/, 1], ['The Gym Group', /\bGYM GROUP\b/, 1],
+    ['David Lloyd', /\bDAVID LLOYD\b/, 1], ['Virgin Active', /\bVIRGIN ACTIVE\b/, 1], ['ClassPass', /\bCLASSPASS\b/, 1],
+    ['LinkedIn Premium', /\bLINKEDIN\b/, 1], ['Patreon', /\bPATREON\b/, 1], ['Uber One', /\bUBER ONE\b/, 1],
+    ['Deliveroo Plus', /\bDELIVEROO PLUS\b/, 1], ['HelloFresh', /\bHELLO ?FRESH\b/, 0], ['Gousto', /\bGOUSTO\b/, 0],
+    ['The Times', /\bTHE TIMES\b|\bTIMES DIGITAL\b/, 1], ['The Guardian', /\bGUARDIAN\b/, 1],
+    ['Financial Times', /\bFINANCIAL TIMES\b|\bFT COM\b/, 1], ['The Economist', /\bECONOMIST\b/, 1],
+    ['The Telegraph', /\bTELEGRAPH\b/, 1], ['Tinder', /\bTINDER\b/, 1], ['Bumble', /\bBUMBLE\b/, 1], ['Hinge', /\bHINGE\b/, 1],
+    ['NordVPN', /\bNORD ?VPN\b/, 1], ['1Password', /\b1PASSWORD\b/, 1], ['ExpressVPN', /\bEXPRESS ?VPN\b/, 1],
+  ].map(function (b) { return { name: b[0], re: b[1], once: !!b[2] }; });
+
+  var EXCLUDE = /\b(POTS?|SAVINGS?|SAVING SPACE|ROUND ?UPS?|ISA|ATM|CASH|WITHDRAWAL|INTEREST|TOP ?UP|TOPUP|REFUND|CPT)\b/;
+  var BILL = new RegExp('\\b(' + [
+    'COUNCIL', 'CTAX', 'RENT', 'LETTINGS?', 'LANDLORD', 'MORTGAGE', 'BRITISH GAS', 'OCTOPUS', 'EDF', 'E ON', 'EON', 'OVO',
+    'SCOTTISH POWER', 'SSE', 'SHELL ENERGY', 'UTILITA', 'BULB', 'ENERGY', 'WATER', 'SEVERN TRENT', 'TV LICEN[CS]E',
+    'TV LICENSING', 'INSURANCE', 'INSURE', 'AVIVA', 'ADMIRAL', 'DIRECT LINE', 'AXA', 'CHURCHILL', 'HASTINGS', 'BUPA',
+    'PETPLAN', 'EE', 'O2', 'VODAFONE', 'THREE', 'GIFFGAFF', 'VIRGIN MEDIA', 'VIRGIN MOBILE', 'BT', 'TALKTALK', 'PLUSNET',
+    'HYPEROPTIC', 'COMMUNITY FIBRE', 'LEBARA', 'LYCAMOBILE', 'LYCA', 'SMARTY', 'VOXI', 'ID MOBILE', 'TESCO MOBILE',
+    'SKY MOBILE', 'SKY BROADBAND', 'ORANGE', 'T MOBILE', 'LOANS?', 'CREDIT CARD', 'AMEX', 'AMERICAN EXPRESS',
+    'BARCLAYCARD', 'KLARNA', 'CLEARPAY', 'PAYPAL CREDIT', 'STUDENT LOAN', 'SLC', 'HMRC', 'CZYNSZ', 'PRZELEW', 'TRANSFER',
+    'STANDING ORDER', 'FASTER PAYMENT', 'BANK TRANSFER',
+  ].join('|') + ')\\b');
+  var BILL_TYPE = /\b(SO|STO|FPO|TFR|BP|STANDING ORDER|TRANSFER|FASTER PAYMENT|BANK TRANSFER|BILL PAYMENT)\b/;
+  var BILL_TAIL = /\s(SO|STO|FPO|TFR)$/;
+
+  // Money that is never a subscription, bills that aren't counted, and brands we know by name.
+  function classify(t) {
+    var text = words((t.name || '') + ' ' + (t.desc || ''));
+    var type = words(t.type || '');
+    if (EXCLUDE.test(text) || EXCLUDE.test(type)) return { exclude: true };
+    if (BILL.test(text) || BILL_TYPE.test(type) || BILL_TAIL.test(text)) return { bill: true };
+    for (var i = 0; i < BRANDS.length; i++) if (BRANDS[i].re.test(text)) return { brand: BRANDS[i] };
+    return {};
+  }
+
+  function titleCase(s) {
+    return String(s).toLowerCase().split(' ').map(function (w) {
+      return w.length <= 2 ? w.toUpperCase() : w.charAt(0).toUpperCase() + w.slice(1);
+    }).join(' ');
+  }
+  function tidyName(s) {
+    var t = String(s || '').replace(/\s+/g, ' ').trim();
+    return t === t.toUpperCase() && /[A-Z]/.test(t) ? titleCase(t) : t;
+  }
+
+  // ---------- finding repeats (Trim's rule, from server/lib/subscriptions.js) ----------
+  var CADENCES = [
+    { name: 'monthly', days: 30, lo: 25, hi: 35, min: 2 },
+    { name: 'yearly', days: 365, lo: 360, hi: 370, min: 2 },
+    { name: 'weekly', days: 7, lo: 6, hi: 8, min: 4 },
+  ];
+  function cadenceOfGap(g) {
+    for (var i = 0; i < CADENCES.length; i++) if (g >= CADENCES[i].lo && g <= CADENCES[i].hi) return CADENCES[i];
+    return null;
+  }
+  function median(list) {
+    var s = list.slice().sort(function (a, b) { return a - b; }), m = Math.floor(s.length / 2);
+    return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+  }
+  // Trim's greedy sweep: an amount within 10% of the group's smallest joins the group.
+  function clusterByAmount(items) {
+    var sorted = items.slice().sort(function (a, b) { return a.amount - b.amount; });
+    var out = [], cur = [], min = 0;
+    sorted.forEach(function (t) {
+      if (cur.length && t.amount <= min * 1.1 + 1e-9) cur.push(t);
+      else { if (cur.length) out.push(cur); cur = [t]; min = t.amount; }
+    });
+    if (cur.length) out.push(cur);
+    return out;
+  }
+  function dedupeByDay(items) {
+    var by = new Map();
+    items.forEach(function (t) { var e = by.get(t.day); if (!e || t.amount > e.amount) by.set(t.day, t); });
+    return Array.from(by.values()).sort(function (a, b) { return a.day - b.day; });
+  }
+  // A price rise of more than 10% splits one subscription into two groups; put them back together.
+  function joinPriceSteps(list) {
+    list.sort(function (a, b) { return a[0].day - b[0].day; });
+    var out = [];
+    list.forEach(function (s) {
+      var prev = out[out.length - 1];
+      if (prev && prev.length >= 2) {
+        var a = prev[prev.length - 1], b = s[0];
+        var gap = cadenceOfGap(b.day - a.day), was = cadenceOfGap(a.day - prev[prev.length - 2].day);
+        var ratio = b.amount / a.amount;
+        if (gap && was && gap === was && gap.name !== 'weekly' && ratio <= 1.5 && ratio >= 1 / 1.5) {
+          out[out.length - 1] = prev.concat(s);
+          return;
+        }
+      }
+      out.push(s.slice());
+    });
+    return out;
+  }
+  // The longest unbroken run of charges that are a month (or a year, or a week) apart.
+  function bestRun(charges) {
+    for (var ci = 0; ci < CADENCES.length; ci++) {
+      var c = CADENCES[ci], bestStart = 0, bestLen = 0, runStart = 0;
+      for (var i = 1; i <= charges.length; i++) {
+        var g = i < charges.length ? charges[i].day - charges[i - 1].day : -1;
+        if (!(g >= c.lo && g <= c.hi)) {
+          var len = i - runStart;
+          if (len >= bestLen) { bestLen = len; bestStart = runStart; }
+          runStart = i;
+        }
+      }
+      if (bestLen >= c.min) return { cadence: c, charges: charges.slice(bestStart, bestStart + bestLen) };
+    }
+    return null;
+  }
+  function priceChangeIn(charges) {
+    var change = null;
+    for (var i = 1; i < charges.length; i++) {
+      var a = charges[i - 1].amount, b = charges[i].amount;
+      if (Math.abs(b - a) / a < 0.04) continue;
+      var steady = true;
+      for (var k = i + 1; k < charges.length; k++) if (Math.abs(charges[k].amount - b) / b > 0.01) { steady = false; break; }
+      if (steady) change = { from: round2(a), to: round2(b), day: charges[i].day };
+    }
+    return change;
+  }
+
+  function buildRow(key, run, groupSize, endDay) {
+    var c = run.cadence, ch = run.charges, n = ch.length, last = ch[n - 1], cls = last.cls;
+    var change = priceChangeIn(ch);
+    var recent = ch.slice(-3).map(function (t) { return t.amount; });
+    var amount = change ? last.amount : median(recent);
+    var since = change ? ch.filter(function (t) { return t.day >= change.day; }).map(function (t) { return t.amount; }) : recent;
+    if (since.length < 2) since = recent;
+    var tight = Math.max.apply(null, since) / Math.min.apply(null, since) <= 1.02 + 1e-9;
+    var stopped = endDay - last.day > c.days + 10;
+    var status = 'found', reason = null;
+    if (cls.bill) status = 'bill';
+    else if (!cls.brand) {
+      // A shop visited often can line up a month apart by chance, so it needs equal amounts and 3+ charges.
+      var busy = groupSize > n * 2 + 2;
+      if (busy) {
+        if (c.name === 'weekly' || n < 3 || !tight) return null;
+        status = 'maybe'; reason = 'busy';
+      } else if (c.name === 'weekly') {
+        if (!tight) return null;
+        status = 'maybe'; reason = 'weekly';
+      } else if (c.name === 'monthly' && n === 2) { status = 'maybe'; reason = 'twice'; }
+      else if (!tight) { status = 'maybe'; reason = 'similar'; }
+    }
+    if (status === 'found' && stopped) { status = 'maybe'; reason = 'stopped'; }
+    var cost = costs(amount, c.name);
+    var name = cls.brand ? cls.brand.name : last.label ? tidyName(last.label) : titleCase(key);
+    return {
+      id: key + '|' + c.name + '|' + Math.round(amount * 100), key: key, name: name, cadence: c.name, amount: round2(amount),
+      monthly: cost.monthly, yearly: cost.yearly, count: n, firstDay: ch[0].day, lastDay: last.day,
+      nextDay: last.day + c.days, status: status, reason: reason, priceChange: change, brand: !!cls.brand,
+    };
+  }
+
+  function findRepeating(transactions, opts) {
+    opts = opts || {};
+    var txs = (transactions || []).filter(function (t) { return t && typeof t.day === 'number'; });
+    if (!txs.length) return [];
+    var endDay = opts.endDay != null ? opts.endDay : Math.max.apply(null, txs.map(function (t) { return t.day; }));
+    var groups = new Map();
+    txs.forEach(function (t) {
+      if (!(t.amount > 0)) return;
+      var cls = classify(t);
+      if (cls.exclude) return;
+      var key = merchantKey(t.name) || merchantKey(t.desc);
+      if (!key) return;
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push({ day: t.day, amount: t.amount, cls: cls, label: t.named ? t.name : null });
+    });
+
+    var rows = [];
+    groups.forEach(function (items, key) {
+      var series = joinPriceSteps(clusterByAmount(items).map(dedupeByDay));
+      var brandsShown = new Set(), leftovers = [];
+      series.forEach(function (charges) {
+        var run = bestRun(charges);
+        var row = run ? buildRow(key, run, items.length, endDay) : null;
+        if (row) { rows.push(row); if (row.brand) brandsShown.add(row.name); }
+        else leftovers.push(charges);
+      });
+      // A subscription-only brand that isn't on a schedule yet (often a short statement): ask about it.
+      leftovers.forEach(function (charges) {
+        var last = charges[charges.length - 1], b = last.cls.brand;
+        if (!b || !b.once || brandsShown.has(b.name)) return;
+        brandsShown.add(b.name);
+        rows.push({
+          id: key + '|once|' + Math.round(last.amount * 100), key: key, name: b.name, cadence: null, amount: round2(last.amount),
+          monthly: null, yearly: null, count: charges.length, firstDay: charges[0].day, lastDay: last.day, nextDay: null,
+          status: 'maybe', reason: 'once', priceChange: null, brand: true,
+        });
+      });
+    });
+    var rank = { found: 0, maybe: 1, bill: 2 };
+    return rows.sort(function (a, b) {
+      return rank[a.status] - rank[b.status] || (b.yearly || 0) - (a.yearly || 0) || a.name.localeCompare(b.name);
+    });
+  }
+
+  // ---------- the made-up example statement ----------
+  function seeded(seed) {
+    var s = seed;
+    return function () { s = (s * 16807) % 2147483647; return s / 2147483647; };
+  }
+  function sampleStatement(endDay) {
+    var end = endDay != null ? endDay : todayDay();
+    var startDay = end - 395;
+    var e = dayParts(end);
+    var rows = [];
+    var add = function (day, name, desc, amount) { if (day >= startDay && day <= end) rows.push({ day: day, name: name, desc: desc, amount: amount }); };
+    var monthlyOn = function (dom, fn) {
+      for (var k = 14; k >= 0; k--) {
+        var y = e.y, m = e.m - k;
+        while (m < 1) { m += 12; y -= 1; }
+        var d = dayOf(y, m, dom);
+        if (d != null && d >= startDay && d <= end) fn(d);
+      }
+    };
+    var rise = end - 120, stop = end - 130;
+    monthlyOn(25, function (d) { add(d, 'Acme Ltd', 'ACME LTD SALARY', 2150); });
+    monthlyOn(3, function (d) { add(d, 'Netflix', 'NETFLIX.COM', -10.99); });
+    var sp = 0;
+    monthlyOn(12, function (d) { add(d, 'Spotify', 'SPOTIFY P' + (100000 + (sp++) * 7919), d < rise ? -11.99 : -12.99); });
+    monthlyOn(1, function (d) { add(d, 'PureGym', 'PUREGYM', -24.99); });
+    monthlyOn(15, function (d) { add(d, 'iCloud', 'APPLE.COM/BILL', -2.99); add(d, 'Apple Music', 'APPLE.COM/BILL', -10.99); });
+    add(end - 5, 'Amazon Prime', 'AMAZON PRIME*2K4L6M8N0', -95);
+    add(end - 370, 'Amazon Prime', 'AMAZON PRIME*7Q2W4E6R8', -95);
+    var gpt = [15.82, 15.95, 16.11, 15.74, 15.88, 16.02, 15.9, 15.79, 16.05, 15.93, 15.86, 16.08, 15.97];
+    var gptDays = [];
+    monthlyOn(20, function (d) { gptDays.push(d); });
+    gptDays.forEach(function (d, i) { add(d, 'OpenAI', 'OPENAI *CHATGPT SUBSCR', -gpt[((i - gptDays.length) % 13 + 13) % 13]); });
+    monthlyOn(9, function (d) { add(d, 'Audible', 'AUDIBLE UK', -7.99); });
+    monthlyOn(8, function (d) { if (d <= stop) add(d, 'Disney+', 'DISNEY PLUS', -4.99); });
+    monthlyOn(1, function (d) { add(d, 'Camden Council', 'CAMDEN COUNCIL CTAX', -152); });
+    monthlyOn(28, function (d) { add(d, 'Rent', 'J SMITH RENT STANDING ORDER', -1100); });
+    monthlyOn(5, function (d) { add(d, 'EE', 'EE LIMITED', -20); });
+    monthlyOn(26, function (d) { add(d, 'Savings', 'Savings pot', -150); });
+    var rnd = seeded(11), d;
+    for (d = startDay + 2; d <= end; d += 4 + Math.floor(rnd() * 6)) {
+      add(d, 'Tesco', 'TESCO STORES ' + (3000 + Math.floor(rnd() * 900)), -round2(18 + rnd() * 30));
+    }
+    for (d = startDay + 1; d <= end; d += 1 + Math.floor(rnd() * 4)) add(d, 'Pret A Manger', 'PRET A MANGER', -[3.4, 3.65, 2.95][Math.floor(rnd() * 3)]);
+    for (d = startDay + 6; d <= end; d += 6 + Math.floor(rnd() * 15)) add(d, 'Uber', 'UBER *TRIP HELP.UBER.COM', -round2(7 + rnd() * 18));
+    rows.sort(function (a, b) { return a.day - b.day; });
+    var lines = ['Date,Name,Description,Amount'];
+    rows.forEach(function (r) {
+      var p = dayParts(r.day);
+      lines.push(pad2(p.d) + '/' + pad2(p.m) + '/' + p.y + ',' + r.name + ',' + r.desc + ',' + r.amount.toFixed(2));
+    });
+    return lines.join('\n') + '\n';
+  }
+
+  return {
+    parseCSV: parseCSV, parseAmount: parseAmount, parseDate: parseDate, guessDateOrder: guessDateOrder,
+    decodeBytes: decodeBytes, readStatement: readStatement, merchantKey: merchantKey, classify: classify,
+    findRepeating: findRepeating, costs: costs, guessCurrency: guessCurrency, sampleStatement: sampleStatement,
+    formatDay: formatDay, todayDay: todayDay, dayOf: dayOf,
+  };
+})();
+</script>
+<script>
+// The page: reads the statement, shows what LeakCore found, and keeps the viewer's choices.
+// Nothing is sent anywhere and nothing is stored: closing the tab forgets it all.
+(function () {
+  'use strict';
+  var C = window.LeakCore;
+  var LOCALE = { GBP: 'en-GB', USD: 'en-US', EUR: 'en-IE', AUD: 'en-AU', PLN: 'pl-PL', VND: 'vi-VN' };
+  var CADENCE = { monthly: 'Monthly', yearly: 'Yearly', weekly: 'Weekly' };
+  var COMMON = ['Netflix', 'Spotify', 'Disney+', 'Amazon Prime', 'iCloud+', 'YouTube Premium', 'Apple Music', 'NOW',
+    'Audible', 'Xbox Game Pass', 'PlayStation Plus', 'ChatGPT', 'Microsoft 365', 'Adobe', 'Gym', 'Dropbox', 'Duolingo',
+    'Headspace', 'Patreon', 'Sky TV', 'A news app'];
+  var REASON = {
+    stopped: function (r) { return 'No charge since ' + C.formatDay(r.lastDay, true) + '. It may already be cancelled.'; },
+    twice: function () { return 'Seen twice, a month apart.'; },
+    similar: function () { return 'The amount changes a little each time, so it may be a bill.'; },
+    weekly: function () { return 'Charged every week for the same amount.'; },
+    busy: function () { return 'You also shop here often, so this could be chance.'; },
+    once: function (r) { return 'Seen once, on ' + C.formatDay(r.lastDay, true) + '. Is it monthly or yearly?'; },
+  };
+  var ERRORS = {
+    'no-rows': 'We couldn’t find any transactions in that file. It needs to be a CSV export with a date and an amount on each row. You can also paste the rows, or pick from a list.',
+    'no-date': 'We couldn’t find a column of dates. Pick the right columns below.',
+    'no-amount': 'We couldn’t find the amounts. Pick the right columns below.',
+    'no-description': 'We couldn’t find the descriptions. Pick the right columns below.',
+    'not-csv': 'That looks like a PDF or a spreadsheet. Export the statement as a CSV file and drop that in instead.',
+    'too-big': 'That file is too large to read here. Try exporting a shorter date range.',
+    'read-failed': 'That file couldn’t be read. Try exporting it again as a CSV file.',
+  };
+
+  var state = {
+    source: 'sample', fileName: '', text: '', opts: {}, st: null, rows: [], manual: [], currency: 'GBP',
+    showList: false, showCols: false, openNot: false, inviteEdited: false, lastKeep: 0, lastPct: 0, seq: 0, burstFrom: null,
+  };
+  var el = function (id) { return document.getElementById(id); };
+  var reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function money(n) {
+    try { return new Intl.NumberFormat(LOCALE[state.currency] || 'en-GB', { style: 'currency', currency: state.currency }).format(n); }
+    catch (e) { return (Math.round(n * 100) / 100).toFixed(2); }
+  }
+  function byKey(key) {
+    return document.querySelector('[data-key="' + (window.CSS && CSS.escape ? CSS.escape(key) : key) + '"]');
+  }
+
+  // Where a row sits once the viewer's choices are applied: counted, worth a look, or not counted.
+  function placeOf(r) {
+    if (r.decision === 'dismissed') return 'not';
+    if (r.decision === 'counted' || r.status === 'found') return 'counted';
+    return r.status === 'maybe' ? 'maybe' : 'not';
+  }
+  function costOf(r) {
+    if (r.manual) return r.amount > 0 ? C.costs(r.amount, r.cadence) : null;
+    var cadence = r.cadence || r.chosen;
+    return cadence ? C.costs(r.amount, cadence) : null;
+  }
+  function findRow(id) {
+    var all = state.rows.concat(state.manual);
+    for (var i = 0; i < all.length; i++) if (all[i].id === id) return all[i];
+    return null;
+  }
+  function totals() {
+    var t = { n: 0, monthly: 0, yearly: 0, keep: 0, kept: 0 };
+    state.rows.filter(function (r) { return placeOf(r) === 'counted'; }).concat(state.manual).forEach(function (r) {
+      var c = costOf(r);
+      if (!c) return;
+      t.n++; t.monthly += c.monthly; t.yearly += c.yearly;
+      if (r.cancel) { t.keep += c.yearly; t.kept++; }
+    });
+    return t;
+  }
+
+  // ---------- reading ----------
+  function analyze(text, source, fileName, opts) {
+    state.text = text; state.source = source; state.fileName = fileName || ''; state.opts = opts || {};
+    state.showCols = false; state.lastKeep = 0;
+    var st = C.readStatement(text, state.opts);
+    state.st = st;
+    state.rows = [];
+    if (st.error) {
+      if (st.columns) state.showCols = true;
+    } else {
+      if (st.currency) state.currency = st.currency;
+      state.rows = C.findRepeating(st.transactions, { endDay: st.endDay }).map(function (r) {
+        return Object.assign({}, r, { cancel: false, decision: null, chosen: null });
+      });
+    }
+    render();
+  }
+  function showError(code, name) {
+    state.source = 'file'; state.fileName = name || ''; state.st = { error: code }; state.rows = []; state.showCols = false;
+    render();
+  }
+  function readFile(file) {
+    if (!file) return;
+    if (/\.(pdf|xlsx?|numbers|ods|ofx|qif|qfx)$/i.test(file.name)) return showError('not-csv', file.name);
+    if (file.size > 15 * 1024 * 1024) return showError('too-big', file.name);
+    var read = file.arrayBuffer ? file.arrayBuffer() : new Promise(function (ok, fail) {
+      var fr = new FileReader();
+      fr.onload = function () { ok(fr.result); };
+      fr.onerror = fail;
+      fr.readAsArrayBuffer(file);
+    });
+    read.then(function (buf) { analyze(C.decodeBytes(buf), 'file', file.name); }, function () { showError('read-failed', file.name); });
+  }
+
+  // ---------- drawing ----------
+  function renderStatus() {
+    var st = state.st, html = '';
+    if (state.source === 'sample') {
+      html = '<div class="example"><b>This is a made-up example.</b> None of these figures are yours. Drop in your own statement to see yours.</div>';
+    } else if (state.source === 'list') {
+      html = '<div class="status"><span class="note">Tap the services you pay for, then type what each one costs.</span></div>';
+    } else if (st && st.error) {
+      html = '<div class="error" role="alert">' + esc(ERRORS[st.error] || ERRORS['no-rows']) + '</div>';
+    } else if (st) {
+      var span = st.endDay - st.startDay + 1;
+      var note = 'Read ' + st.transactions.length.toLocaleString('en-GB') + ' transactions from ' + C.formatDay(st.startDay, true) +
+        ' to ' + C.formatDay(st.endDay, true) + (state.fileName ? ' in ' + esc(state.fileName) : '') + '.';
+      if (span < 75) note += ' That’s ' + span + ' days. A statement of 3 to 12 months finds more.';
+      if (st.skipped) note += ' ' + st.skipped + (st.skipped === 1 ? ' row had no date or amount, so it was skipped.' : ' rows had no date or amount, so they were skipped.');
+      html = '<div class="status"><span class="note">' + note + '</span><button class="btn quiet" type="button" data-act="toggle-cols" aria-expanded="' +
+        state.showCols + '">Check columns</button></div>';
+    }
+    if (st && st.columns && state.showCols && (state.source === 'file' || state.source === 'paste')) html += colsPanel(st);
+    el('status').innerHTML = html;
+    el('status').hidden = !html;
+    if (el('col-mode')) syncColMode();
+  }
+
+  function colsPanel(st) {
+    var use = st.use || {};
+    var options = function (selected) {
+      return '<option value="">Not used</option>' + st.columns.map(function (c) {
+        var ex = c.example ? ' (' + c.example.slice(0, 22) + ')' : '';
+        return '<option value="' + c.index + '"' + (selected === c.index ? ' selected' : '') + '>' + esc(c.label + ex) + '</option>';
+      }).join('');
+    };
+    var pick = function (id, label, selected) { return '<label>' + label + '<select id="' + id + '">' + options(selected) + '</select></label>'; };
+    var opt = function (value, text, current) {
+      return '<option value="' + value + '"' + (String(current) === String(value) ? ' selected' : '') + '>' + text + '</option>';
+    };
+    var mode = st.mode === 'split' ? 'split' : 'single', order = st.dateOrder || 'DMY', sign = st.outSign || -1;
+    return '<div class="card colcard"><p class="eyebrow">Which column is which?</p><div class="cols">' +
+      pick('col-date', 'Date', use.date) +
+      pick('col-desc', 'Description', use.name != null ? use.name : use.desc) +
+      '<label>Amounts are in<select id="col-mode">' + opt('single', 'One column', mode) + opt('split', 'Money out and money in columns', mode) + '</select></label>' +
+      pick('col-amount', 'Amount', use.amount) + pick('col-out', 'Money out', use.out) + pick('col-in', 'Money in', use.in) +
+      '<label>Dates are written<select id="col-order">' + opt('DMY', 'Day first (25/11/2026)', order) +
+      opt('MDY', 'Month first (11/25/2026)', order) + opt('YMD', 'Year first (2026-11-25)', order) + '</select></label>' +
+      '<label>Money out shows as<select id="col-sign">' + opt(-1, 'Minus (−12.99)', sign) + opt(1, 'Plus (12.99)', sign) + '</select></label>' +
+      '</div><div class="copy-row"><button class="btn primary" type="button" data-act="apply-cols">Read it again</button></div></div>';
+  }
+  function syncColMode() {
+    var split = el('col-mode').value === 'split';
+    el('col-amount').closest('label').hidden = split;
+    el('col-sign').closest('label').hidden = split;
+    el('col-out').closest('label').hidden = !split;
+    el('col-in').closest('label').hidden = !split;
+  }
+  function applyCols() {
+    var num = function (id) { var v = el(id).value; return v === '' ? null : Number(v); };
+    var use = { date: num('col-date'), desc: num('col-desc') };
+    if (el('col-mode').value === 'split') { use.out = num('col-out'); use.in = num('col-in'); }
+    else use.amount = num('col-amount');
+    analyze(state.text, state.source, state.fileName, { use: use, dateOrder: el('col-order').value, outSign: Number(el('col-sign').value) });
+  }
+
+  function currencyPicker() {
+    return '<label class="cur"><span class="sr">Currency</span><select id="currency">' + ['GBP', 'USD', 'EUR', 'AUD', 'PLN', 'VND'].map(function (c) {
+      return '<option value="' + c + '"' + (c === state.currency ? ' selected' : '') + '>' + c + '</option>';
+    }).join('') + '</select></label>';
+  }
+  function renderSummary() {
+    var t = totals(), sample = state.source === 'sample';
+    var pct = t.yearly > 0 ? Math.min(100, (t.keep / t.yearly) * 100) : 0;
+    var label = sample ? 'This made-up example adds up to' : t.n ? 'Your subscriptions cost you about' : 'Your subscriptions';
+    var html = '<div class="sum-head"><p class="label">' + label + '</p>' + currencyPicker() + '</div>' +
+      '<p class="big">' + money(t.yearly) + '<small> a year</small></p>';
+    if (!t.n) {
+      html += '<p class="per">' + (state.source === 'list' || !state.st || state.st.error
+        ? 'Add the services you pay for and the total builds up here.'
+        : 'Nothing in this file looks like a subscription yet. A longer statement finds more, or add them yourself below.') + '</p>';
+    } else {
+      html += '<p class="per"><b>' + money(t.monthly) + '</b> a month across ' + t.n + ' subscription' + (t.n === 1 ? '' : 's') + '</p>' +
+        '<div class="keep"><div class="bar" aria-hidden="true"><span style="width:' + state.lastPct.toFixed(1) + '%"></span></div>' +
+        (t.kept
+          ? '<p>Cancel the ' + (t.kept === 1 ? 'one' : t.kept) + ' you ticked and you’d keep <strong>' + money(t.keep) + '</strong> a year.</p>'
+          : '<p class="per">Tick the ones you’d cancel to see what you’d keep.</p>') + '</div>';
+    }
+    el('summary').innerHTML = html;
+    var fill = el('summary').querySelector('.bar span');
+    if (fill) { void fill.offsetWidth; fill.style.width = pct.toFixed(1) + '%'; }
+    if (t.keep > state.lastKeep + 0.004) burst(state.burstFrom);
+    state.burstFrom = null; state.lastKeep = t.keep; state.lastPct = pct;
+  }
+
+  function metaLine(r) {
+    var bits = [CADENCE[r.cadence || r.chosen] || 'Repeating', money(r.amount)];
+    if (r.lastDay != null) bits.push('last ' + C.formatDay(r.lastDay));
+    if (r.nextDay != null && r.status === 'found' && state.st && r.nextDay > state.st.endDay) bits.push('next around ' + C.formatDay(r.nextDay));
+    return bits.join(' · ');
+  }
+  function priceBadge(r) {
+    var p = r.priceChange;
+    if (!p) return '';
+    var up = p.to > p.from;
+    return '<span class="badge ' + (up ? 'up' : 'down') + '">' + (up ? 'Up' : 'Down') + ' from ' + money(p.from) + ' since ' +
+      C.formatDay(p.day).split(' ')[1] + '</span>';
+  }
+  function costCell(r) {
+    var c = costOf(r);
+    return '<div class="row-cost"><span class="nums"' + (r.manual ? ' id="cost-' + r.id + '"' : '') + '>' + (c ? money(c.yearly) : '—') +
+      '</span><small>a year</small></div>';
+  }
+  function attrs(act, id) { return ' data-act="' + act + '" data-id="' + esc(id) + '" data-key="' + act + ':' + esc(id) + '"'; }
+  function tick(r) {
+    return '<label class="tick"><input type="checkbox"' + attrs('cancel', r.id) + (r.cancel ? ' checked' : '') + '><span>I’d cancel this</span></label>';
+  }
+  function countedHTML(r) {
+    return '<li class="row' + (r.cancel ? ' cancel' : '') + '"><div class="row-main"><div class="row-name">' + esc(r.name) + '</div>' +
+      '<div class="row-meta">' + metaLine(r) + '</div>' + priceBadge(r) + (r.decision === 'counted' ? '<span class="badge you">Counted by you</span>' : '') +
+      '</div>' + costCell(r) + '<div class="row-actions">' + tick(r) +
+      '<button class="ghost" type="button"' + attrs('dismiss', r.id) + '>Not a subscription</button></div></li>';
+  }
+  function maybeHTML(r) {
+    var actions = r.reason === 'once'
+      ? '<button class="chip" type="button"' + attrs('as-monthly', r.id) + '>It’s monthly</button><button class="chip" type="button"' + attrs('as-yearly', r.id) + '>It’s yearly</button>'
+      : '<button class="chip" type="button"' + attrs('count', r.id) + '>Count it</button>';
+    return '<li class="row"><div class="row-main"><div class="row-name">' + esc(r.name) + '</div>' +
+      '<div class="row-meta">' + (r.reason === 'once' ? money(r.amount) : metaLine(r)) + '</div>' +
+      '<div class="reason">' + esc(REASON[r.reason] ? REASON[r.reason](r) : '') + '</div></div>' + costCell(r) +
+      '<div class="row-actions">' + actions + '<button class="ghost" type="button"' + attrs('dismiss', r.id) + '>Not a subscription</button></div></li>';
+  }
+  function notHTML(r) {
+    var dismissed = r.decision === 'dismissed';
+    return '<li class="row quiet"><div class="row-main"><div class="row-name">' + esc(r.name) + '</div>' +
+      '<div class="row-meta">' + (r.cadence ? metaLine(r) : money(r.amount)) + '</div>' +
+      '<div class="reason">' + (dismissed ? 'You said this isn’t a subscription.' : 'Looks like a bill or a transfer.') + '</div></div>' + costCell(r) +
+      '<div class="row-actions">' + (dismissed
+        ? '<button class="chip" type="button"' + attrs('restore', r.id) + '>Undo</button>'
+        : '<button class="chip" type="button"' + attrs('count', r.id) + '>Count it</button>') + '</div></li>';
+  }
+  function manualHTML(m) {
+    var opt = function (v, text) { return '<option value="' + v + '"' + (m.cadence === v ? ' selected' : '') + '>' + text + '</option>'; };
+    return '<li class="row' + (m.cancel ? ' cancel' : '') + '"><div class="row-main">' +
+      '<input class="m-name" type="text" value="' + esc(m.name) + '" placeholder="What is it?" aria-label="Name"' + attrs('m-name', m.id) + '>' +
+      '<div class="m-fields"><input class="m-amount" type="text" inputmode="decimal" value="' + esc(m.raw) + '" placeholder="0.00" aria-label="Price"' + attrs('m-amount', m.id) + '>' +
+      '<select aria-label="How often"' + attrs('m-cadence', m.id) + '>' + opt('monthly', 'a month') + opt('yearly', 'a year') + opt('weekly', 'a week') + '</select>' +
+      '<span class="badge you">Added by you</span></div></div>' + costCell(m) +
+      '<div class="row-actions">' + tick(m) + '<button class="ghost" type="button"' + attrs('m-remove', m.id) + '>Remove</button></div></li>';
+  }
+  function addHTML(names) {
+    if (!state.showList) return '<div class="add"><button class="btn quiet" type="button" data-act="show-list">+ Add one we missed</button></div>';
+    return '<div class="add"><p class="eyebrow">Tap the ones you pay for</p><div class="chips">' + COMMON.map(function (n) {
+      return '<button class="chip" type="button" data-act="chip" data-name="' + esc(n) + '" aria-pressed="' + (names.indexOf(n) >= 0) + '">' + esc(n) + '</button>';
+    }).join('') + '<button class="chip" type="button" data-act="chip" data-name="">Something else</button></div></div>';
+  }
+  function renderLists() {
+    var counted = state.rows.filter(function (r) { return placeOf(r) === 'counted'; });
+    var maybe = state.rows.filter(function (r) { return placeOf(r) === 'maybe'; });
+    var not = state.rows.filter(function (r) { return placeOf(r) === 'not'; });
+    var names = counted.map(function (r) { return r.name; }).concat(state.manual.map(function (m) { return m.name; }));
+    var items = counted.map(countedHTML).join('') + state.manual.map(manualHTML).join('');
+    var html = '<section class="block"><h2>Subscriptions <span class="count">' + (counted.length + state.manual.length) + '</span></h2>' +
+      (items ? '<ul class="list">' + items + '</ul>' : '<p class="empty">None yet.</p>') + addHTML(names) + '</section>';
+    if (maybe.length) {
+      html += '<section class="block"><h2>Worth a look <span class="count">' + maybe.length + '</span></h2><ul class="list">' +
+        maybe.map(maybeHTML).join('') + '</ul></section>';
+    }
+    if (not.length) {
+      html += '<details class="block not"' + (state.openNot ? ' open' : '') + '><summary><h2>Not counted <span class="count">' + not.length +
+        '</span></h2><span class="reason">Bills, transfers and anything you took out</span></summary><ul class="list">' +
+        not.map(notHTML).join('') + '</ul></details>';
+    }
+    el('lists').innerHTML = html;
+  }
+  function renderInvite() {
+    if (state.inviteEdited) return;
+    var t = totals();
+    el('invite-msg').value = state.source === 'sample' || !t.n
+      ? 'Hi! I tried the Trim leak finder. Could I have an invite to Trim?'
+      : 'Hi! I tried the Trim leak finder. It found ' + t.n + ' subscription' + (t.n === 1 ? '' : 's') + ' costing about ' +
+        money(t.yearly) + ' a year. Could I have an invite to Trim?';
+  }
+  function render() {
+    var active = document.activeElement;
+    var key = active && active.getAttribute ? active.getAttribute('data-key') : null;
+    renderStatus(); renderSummary(); renderLists(); renderInvite();
+    el('try-sample').hidden = state.source === 'sample';
+    var again = key ? byKey(key) : null;
+    if (again) again.focus({ preventScroll: true });
+  }
+  function focusKey(key) {
+    var n = byKey(key);
+    if (!n) return;
+    n.focus({ preventScroll: true });
+    n.scrollIntoView({ block: 'center', behavior: reduceMotion ? 'auto' : 'smooth' });
+  }
+
+  function addManual(name) {
+    var existing = name ? state.manual.filter(function (m) { return m.name === name; })[0] : null;
+    if (existing) return focusKey('m-amount:' + existing.id);
+    var m = { id: 'm' + (++state.seq), manual: true, name: name || '', raw: '', amount: null, cadence: 'monthly', cancel: false };
+    state.manual.push(m);
+    render();
+    focusKey((name ? 'm-amount:' : 'm-name:') + m.id);
+  }
+  function updateManualCost(m) {
+    var c = costOf(m), cell = el('cost-' + m.id);
+    if (cell) cell.textContent = c ? money(c.yearly) : '—';
+    renderSummary(); renderInvite();
+  }
+  function copyInvite() {
+    var box = el('invite-msg'), out = el('copy-status');
+    var fallback = function () { box.focus(); box.select(); out.textContent = 'Copying was blocked here. The message is selected, so copy it from the box.'; };
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(box.value).then(function () {
+          out.textContent = 'Copied. Paste it into a message to the person who shared this page.';
+        }, fallback);
+      } else fallback();
+    } catch (e) { fallback(); }
+  }
+
+  // A small burst of confetti when the "you'd keep" figure grows. Skipped for reduced motion.
+  function burst(from) {
+    if (reduceMotion) return;
+    var box = from || el('summary').getBoundingClientRect();
+    var w = window.innerWidth, h = window.innerHeight, dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var cv = document.createElement('canvas');
+    cv.className = 'confetti'; cv.width = w * dpr; cv.height = h * dpr; cv.style.width = w + 'px'; cv.style.height = h + 'px';
+    document.body.appendChild(cv);
+    var ctx = cv.getContext('2d');
+    ctx.scale(dpr, dpr);
+    var css = getComputedStyle(document.documentElement);
+    var colors = ['--primary', '--gold', '--mesh-2', '--gold-ink'].map(function (v) { return css.getPropertyValue(v).trim(); });
+    var bits = [];
+    for (var i = 0; i < 70; i++) {
+      bits.push({ x: box.left + box.width / 2, y: box.top + Math.min(box.height / 2, 40), vx: (Math.random() - 0.5) * 9,
+        vy: -3 - Math.random() * 8, s: 5 + Math.random() * 5, r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.3, c: colors[i % colors.length] });
+    }
+    var t0 = performance.now();
+    requestAnimationFrame(function frame(now) {
+      var t = now - t0;
+      ctx.clearRect(0, 0, w, h);
+      bits.forEach(function (b) {
+        b.vy += 0.3; b.x += b.vx; b.y += b.vy; b.r += b.vr;
+        ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.r); ctx.globalAlpha = Math.max(0, 1 - t / 1200);
+        ctx.fillStyle = b.c; ctx.fillRect(-b.s / 2, -b.s / 4, b.s, b.s / 2); ctx.restore();
+      });
+      if (t < 1200) requestAnimationFrame(frame); else cv.remove();
+    });
+  }
+
+  // ---------- events ----------
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-act]');
+    if (!b || b.tagName === 'INPUT' || b.tagName === 'SELECT') return;
+    var act = b.getAttribute('data-act'), id = b.getAttribute('data-id'), r = id ? findRow(id) : null;
+    if (act === 'choose') el('file').click();
+    else if (act === 'show-paste') {
+      var panel = el('paste-panel');
+      panel.hidden = !panel.hidden;
+      b.setAttribute('aria-expanded', String(!panel.hidden));
+      if (!panel.hidden) el('paste').focus();
+    } else if (act === 'run-paste') {
+      if (el('paste').value.trim()) analyze(el('paste').value, 'paste'); else el('paste').focus();
+    } else if (act === 'list-mode') {
+      state.source = 'list'; state.st = null; state.rows = []; state.fileName = ''; state.showList = true;
+      render();
+      var first = document.querySelector('[data-act="chip"]');
+      if (first) { first.focus({ preventScroll: true }); first.scrollIntoView({ block: 'center', behavior: reduceMotion ? 'auto' : 'smooth' }); }
+    } else if (act === 'show-list') {
+      state.showList = true;
+      render();
+      var chip = document.querySelector('[data-act="chip"]');
+      if (chip) chip.focus();
+    } else if (act === 'sample') analyze(C.sampleStatement(), 'sample');
+    else if (act === 'toggle-cols') { state.showCols = !state.showCols; renderStatus(); }
+    else if (act === 'apply-cols') applyCols();
+    else if (act === 'copy') copyInvite();
+    else if (act === 'chip') addManual(b.getAttribute('data-name'));
+    else if (act === 'm-remove') { state.manual = state.manual.filter(function (m) { return m.id !== id; }); render(); }
+    else if (r) {
+      if (act === 'dismiss') { r.decision = 'dismissed'; r.cancel = false; }
+      else if (act === 'count') r.decision = 'counted';
+      else if (act === 'restore') r.decision = null;
+      else if (act === 'as-monthly' || act === 'as-yearly') { r.chosen = act === 'as-monthly' ? 'monthly' : 'yearly'; r.decision = 'counted'; }
+      render();
+    }
+  });
+  document.addEventListener('change', function (e) {
+    var t = e.target, act = t.getAttribute('data-act'), id = t.getAttribute('data-id');
+    if (t.id === 'file') { readFile(t.files && t.files[0]); t.value = ''; }
+    else if (t.id === 'currency') { state.currency = t.value; render(); }
+    else if (t.id === 'col-mode') syncColMode();
+    else if (act === 'cancel') {
+      var r = findRow(id);
+      if (!r) return;
+      r.cancel = t.checked;
+      if (t.checked) state.burstFrom = t.closest('.tick').getBoundingClientRect();
+      render();
+    } else if (act === 'm-cadence') {
+      var m = findRow(id);
+      if (m) { m.cadence = t.value; updateManualCost(m); }
+    }
+  });
+  document.addEventListener('input', function (e) {
+    var t = e.target, act = t.getAttribute('data-act'), id = t.getAttribute('data-id');
+    if (t.id === 'invite-msg') { state.inviteEdited = true; return; }
+    var m = id ? findRow(id) : null;
+    if (!m || !m.manual) return;
+    if (act === 'm-name') { m.name = t.value; renderInvite(); }
+    else if (act === 'm-amount') {
+      m.raw = t.value;
+      var v = C.parseAmount(t.value);
+      m.amount = v != null && v > 0 ? v : null;
+      updateManualCost(m);
+    }
+  });
+  document.addEventListener('toggle', function (e) {
+    if (e.target.classList && e.target.classList.contains('not')) state.openNot = e.target.open;
+  }, true);
+
+  var drop = el('drop');
+  ['dragenter', 'dragover'].forEach(function (type) {
+    drop.addEventListener(type, function (e) { e.preventDefault(); drop.classList.add('over'); });
+  });
+  drop.addEventListener('dragleave', function (e) { if (!drop.contains(e.relatedTarget)) drop.classList.remove('over'); });
+  window.addEventListener('dragover', function (e) { e.preventDefault(); });
+  window.addEventListener('drop', function (e) {
+    e.preventDefault();
+    drop.classList.remove('over');
+    var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (f) readFile(f);
+  });
+
+  analyze(C.sampleStatement(), 'sample');
+})();
+</script>
+</body>
+</html>

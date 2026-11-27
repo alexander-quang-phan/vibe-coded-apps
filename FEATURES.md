@@ -262,6 +262,30 @@ A trip is its own thing with its own budgets, reached from the **Trips** tab. Sp
   - Covered by `server/test/auth.test.js` — the first tests in the suite ever to load the real middleware, since every route suite mounts behind a stub that injects `req.user`.
 - Email confirmation is **off** (since 2026-07-14, see SECURITY.md): signup returns a session immediately and lands on the Dashboard. The Signup page still handles the confirmation flow as a fallback — if `signUp` ever returns no session and no error (confirmation re-enabled, or an already-registered email, which Supabase anti-enumeration answers the same way), the form is replaced by a "Check your inbox" panel instead of doing nothing.
 
+## Public tools (no login)
+
+### Subscription Leak Finder: `/leak-finder/` (27 Nov 2026)
+
+A free page to share with friends of friends. Someone drops in a bank statement CSV, pastes rows, or picks services from a
+list. They then see every charge that repeats, what it costs a year, and what they'd keep by cancelling the ones they
+tick. It opens on a made-up example that is clearly labelled as one.
+
+- **Where it lives:** static HTML in `client/public/leak-finder/index.html`, outside React and outside login. Vite copies
+  it as-is, and Vercel serves it before the SPA rewrite in `client/vercel.json`.
+- **Runs entirely in the browser:** no API calls, no Supabase and no storage. Nothing about the statement leaves the
+  device.
+- **Detection follows `server/lib/subscriptions.js`:** charges about 30 or 365 days apart (±5 days), with amounts within
+  10%. It is adapted for bank statements:
+  - known brands count after two charges;
+  - rent, bills and transfers are kept out of the total;
+  - price rises are shown;
+  - weak evidence goes under "Worth a look".
+- **Ends with an invite request:** a copyable "ask for an invite" message, because accounts are invite-only
+  (`ALLOWED_EMAILS`). It never links to signup.
+- **The copy here is generated:** the source and its 27 tests live outside this repo, in Alex's
+  `lead-magnets/subscription-leak-finder/` folder. Rebuild with its `tools/build-hosted.mjs`; never edit the copy here
+  by hand.
+
 ## Product features deferred (explicitly)
 
 These were in the original vision but intentionally punted past MVP:

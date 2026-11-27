@@ -1346,6 +1346,20 @@ be able to set a budget for each city on the trip and category". Plan with his a
 - [x] **18b.7** Shipped 2026-11-18 in the gated order, on Alex's "Deploy now". Read-only check: 0 `_enc`, 0 barrier, 0 trips, 447 transactions. Applied 017c as Supabase migration `trip_city_budgets`, then checked it: switch 1, `stop_id` 1, keys 2, partial uniques 2, old unique 0, city lines 0, transactions still 447. `main` fast-forwarded to `2eedea6`: `npm test` 1203/1203 with 0 skipped, build passes, no secrets in the diff, encryption env vars still absent. Pushed. Deployed `trim-api` (`trim-2l68yz48s…`: `/api/health` 200 with fresh uptime, `/api/trips` 401), then the client (`trim-budget-omr3vq6v9…`, bundle `index-BAqeZr5x.js` contains "Budget each city by category" and "All-time totals", still points at trim-api-jade; `/trips` logged out goes to login, no console errors).
 - [ ] **18b.8 — Alex:** the logged-in check in `docs/2026-11-18-trips-round2-deploy-checklist.md`, section 6. Not verified: real data, and the routes against real PostgREST.
 
+## Phase 19 — public Leak Finder page (lead magnet) — 2026-11-27
+
+**What Alex asked (27 Nov):**
+1. He asked for micro-tool lead magnets and picked the Subscription Leak Finder.
+2. Then: "Yes, host it" on trim-budget.vercel.app.
+
+It was built and tested outside this repo (27 tests over 8 bank-shaped statements). This repo carries only the generated
+page. FEATURES.md → Public tools.
+
+- [x] **19.1** Added `client/public/leak-finder/index.html`: static, no login, no network, no storage.
+  - `npm run build` passes, and the page lands in `dist/leak-finder/` unchanged.
+  - No server change and no migration, so only the client deploys.
+- [ ] **19.2** Deploy the client, then check `/leak-finder/` live at desktop and phone width with a clean console.
+
 ## Deferred further (flagged in FEATURES.md, don't start without explicit ask)
 
 **Deferred during Phase 6 plan review (2026-05-08):**
