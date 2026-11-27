@@ -1,7 +1,14 @@
 # Chat Handoff — updated 2026-11-18 (TRIPS + ROUND 2 LIVE; encryption still off)
 
 ## DUAL-AGENT BATON  (both models: update this the MOMENT you finish work)
-- Latest (27 Nov): **the public Leak Finder page is LIVE** at https://trim-budget.vercel.app/leak-finder/
+- Latest (27 Nov, late): **the public Christmas Gift Planner is LIVE** at https://trim-budget.vercel.app/gift-planner/
+                  (BUILD_PLAN Phase 20).
+                  - **What changed:** a static page only, with no server change and no migration. It stores the
+                    viewer's list in one localStorage key, `trim-gift-planner:v1` (see SECURITY.md). Client deploy
+                    `trim-budget-bwcts75ga…`.
+                  - **Rollback:** promote client `trim-budget-6mo6rcsra…`.
+                  - **The copy here is generated** from its source outside this repo; never edit it by hand.
+- Earlier (27 Nov): **the public Leak Finder page is LIVE** at https://trim-budget.vercel.app/leak-finder/
                   (BUILD_PLAN Phase 19).
                   - **What changed:** a static page only, with no server change and no migration. Client deploy
                     `trim-budget-6mo6rcsra…`.

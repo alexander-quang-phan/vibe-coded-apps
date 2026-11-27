@@ -1368,7 +1368,7 @@ page. FEATURES.md → Public tools.
     - The page looks right at desktop and phone width, with no console errors.
   - **Rollback:** promote client `trim-budget-omr3vq6v9…`.
 
-## Phase 20 — public Christmas Gift Planner page (lead magnet) — 2026-11-27
+## Phase 20 — public Christmas Gift Planner page (lead magnet) — SHIPPED AND LIVE 2026-11-27
 
 **What Alex asked (27 Nov):**
 1. Lead magnet #4 from the same list.
@@ -1381,7 +1381,18 @@ FEATURES.md → Public tools, and SECURITY.md → the second `innerHTML` excepti
 - [x] **20.1** Added `client/public/gift-planner/index.html`: static, no login, no network, with one localStorage key.
   - `npm run build` passes, and the page lands in `dist/gift-planner/` unchanged (46,294 bytes).
   - No server change and no migration, so only the client deploys.
-- [ ] **20.2** Deploy the client, then check `/gift-planner/` live at desktop and phone width with a clean console.
+- [x] **20.2** Shipped 2026-11-27 on Alex's "Yes, host it after publishing".
+  - `main` was fast-forwarded to `97245a1` and pushed. That push also carried `6802e37`, a skills-docs commit with no
+    client code. The client hadn't changed since the last deploy.
+  - Deployed the client only: `trim-budget-bwcts75ga…`, Ready, Production.
+  - **Checked live:**
+    - `/gift-planner/` and `/gift-planner` both return 200 with the page. It's byte-identical to the committed copy
+      (46,294 bytes).
+    - `/leak-finder/` and `/` still serve as before.
+    - The page looks right at desktop (light) and phone (dark) width. It makes no requests to other hosts, and the
+      console shows no errors.
+    - Ticking an example gift works and saves nothing.
+  - **Rollback:** promote client `trim-budget-6mo6rcsra…`.
 
 ## Deferred further (flagged in FEATURES.md, don't start without explicit ask)
 
