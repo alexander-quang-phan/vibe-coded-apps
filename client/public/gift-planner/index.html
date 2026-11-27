@@ -1,0 +1,810 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6fbf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d1117" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Christmas Gift Planner">
+<meta property="og:description" content="Plan every gift and see how much to put aside each week until Christmas. Your list stays on your device.">
+<!-- Built from the Gift Planner source by tools/build-hosted.mjs. Edit the source, not this copy. -->
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Christmas Gift Planner</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Plan your Christmas gifts and see how much to put aside each week until 25 December.">
+<style>
+/* One narrow column, like Trim on a phone: the weekly figure first, then the list, then the invite. */
+:root {
+  --bg: hsl(150 30% 98%);
+  --surface: hsl(0 0% 100% / 0.8);
+  --surface-solid: hsl(0 0% 100%);
+  --ink: hsl(222 47% 11%);
+  --muted: hsl(215 16% 40%);
+  --line: hsl(214 30% 87%);
+  --primary: hsl(158 64% 29%);
+  --primary-2: hsl(160 70% 22%);
+  --on-primary: hsl(0 0% 100%);
+  --accent: hsl(158 60% 93%);
+  --gold: hsl(40 92% 40%);
+  --gold-ink: hsl(34 90% 29%);
+  --gold-soft: hsl(44 92% 91%);
+  --amber: hsl(28 85% 33%);
+  --amber-soft: hsl(38 95% 91%);
+  --mesh-1: hsl(158 70% 84%);
+  --mesh-2: hsl(205 85% 88%);
+  --mesh-3: hsl(44 95% 85%);
+  --shadow: 0 1px 2px hsl(222 40% 20% / 0.06), 0 10px 28px hsl(158 40% 20% / 0.07);
+  --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: hsl(222 30% 7%); --surface: hsl(222 30% 10% / 0.74); --surface-solid: hsl(222 28% 11%);
+    --ink: hsl(210 40% 97%); --muted: hsl(215 18% 68%); --line: hsl(215 20% 19%);
+    --primary: hsl(158 64% 50%); --primary-2: hsl(160 70% 36%); --on-primary: hsl(222 30% 7%);
+    --accent: hsl(158 40% 15%); --gold: hsl(42 95% 60%); --gold-ink: hsl(42 95% 64%); --gold-soft: hsl(42 50% 14%);
+    --amber: hsl(38 92% 64%); --amber-soft: hsl(36 45% 14%);
+    --mesh-1: hsl(158 60% 22%); --mesh-2: hsl(215 60% 24%); --mesh-3: hsl(270 40% 24%);
+    --shadow: 0 1px 2px hsl(0 0% 0% / 0.3), 0 12px 32px hsl(0 0% 0% / 0.28);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: hsl(222 30% 7%); --surface: hsl(222 30% 10% / 0.74); --surface-solid: hsl(222 28% 11%);
+  --ink: hsl(210 40% 97%); --muted: hsl(215 18% 68%); --line: hsl(215 20% 19%);
+  --primary: hsl(158 64% 50%); --primary-2: hsl(160 70% 36%); --on-primary: hsl(222 30% 7%);
+  --accent: hsl(158 40% 15%); --gold: hsl(42 95% 60%); --gold-ink: hsl(42 95% 64%); --gold-soft: hsl(42 50% 14%);
+  --amber: hsl(38 92% 64%); --amber-soft: hsl(36 45% 14%);
+  --mesh-1: hsl(158 60% 22%); --mesh-2: hsl(215 60% 24%); --mesh-3: hsl(270 40% 24%);
+  --shadow: 0 1px 2px hsl(0 0% 0% / 0.3), 0 12px 32px hsl(0 0% 0% / 0.28);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink);
+  font: 15px/1.5 var(--sans); font-feature-settings: 'cv11', 'ss01', 'ss03'; -webkit-font-smoothing: antialiased;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0;
+}
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+:focus-visible { outline: 2.5px solid var(--primary); outline-offset: 2px; }
+
+.mesh { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.orb { position: absolute; width: 46vmax; height: 46vmax; border-radius: 50%; filter: blur(72px); opacity: 0.55; }
+.orb.a { background: var(--mesh-1); top: -18vmax; left: -14vmax; animation: drift-a 26s ease-in-out infinite alternate; }
+.orb.b { background: var(--mesh-2); top: 12vmax; right: -22vmax; animation: drift-b 32s ease-in-out infinite alternate; }
+.orb.c { background: var(--mesh-3); bottom: -24vmax; left: 18vmax; opacity: 0.4; animation: drift-a 38s ease-in-out infinite alternate-reverse; }
+@keyframes drift-a { to { transform: translate(6vmax, 4vmax) scale(1.08); } }
+@keyframes drift-b { to { transform: translate(-5vmax, 6vmax) scale(0.94); } }
+
+.wrap { position: relative; z-index: 1; max-width: 44rem; margin: 0 auto; padding-block: 20px 56px; display: grid; gap: 18px; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 10px; }
+.wordmark, .big {
+  background: linear-gradient(90deg, var(--primary), var(--gold)); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.wordmark { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.03em; }
+.tag {
+  font-size: 0.75rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted);
+  border: 1px solid var(--line); border-radius: 999px; padding: 3px 9px; background: var(--surface);
+}
+.safe {
+  display: inline-flex; align-items: center; gap: 6px; font-size: 0.78rem; font-weight: 600;
+  color: var(--primary); background: var(--accent); border-radius: 999px; padding: 5px 11px;
+}
+.safe svg { width: 14px; height: 14px; }
+
+.kicker { margin: 0; color: var(--muted); font-size: 0.9rem; font-weight: 600; }
+h1 {
+  margin: 2px 0 8px; font-size: clamp(1.85rem, 1.1rem + 3.2vw, 2.6rem); line-height: 1.08;
+  font-weight: 800; letter-spacing: -0.03em; text-wrap: balance;
+}
+.lede { margin: 0; color: var(--muted); max-width: 36em; }
+
+.card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 18px;
+  box-shadow: var(--shadow); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); min-width: 0;
+}
+.eyebrow { margin: 0 0 10px; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+.btn {
+  appearance: none; border: 0; border-radius: 12px; min-height: 44px; padding: 10px 18px;
+  font: inherit; font-weight: 700; cursor: pointer; color: var(--ink); background: transparent;
+}
+.btn.primary { background: linear-gradient(135deg, var(--primary), var(--primary-2)); color: var(--on-primary); }
+.btn.primary:hover { filter: brightness(1.07); }
+.btn.quiet { color: var(--primary); padding-inline: 12px; }
+.btn.quiet:hover { background: var(--accent); }
+textarea, input[type="text"], select {
+  font: inherit; color: var(--ink); background: var(--surface-solid); border: 1px solid var(--line);
+  border-radius: 12px; padding: 10px 12px; min-height: 44px; max-width: 100%;
+}
+textarea { width: 100%; min-height: 92px; resize: vertical; }
+input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
+
+.example {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px;
+  border-radius: 14px; padding: 12px 14px; font-size: 0.92rem; color: var(--ink); background: var(--gold-soft);
+}
+.example p { margin: 0; flex: 1 1 16rem; min-width: 0; }
+
+.sum-head { display: flex; align-items: center; justify-content: space-between; gap: 6px 10px; flex-wrap: wrap; }
+.sum-head .label { margin: 0; color: var(--muted); font-weight: 600; }
+.pill { font-size: 0.8rem; font-weight: 700; color: var(--gold-ink); background: var(--gold-soft); border-radius: 999px; padding: 4px 11px; }
+.big {
+  margin: 6px 0 6px; font-size: clamp(2.6rem, 1.4rem + 7vw, 4.4rem); line-height: 1; font-weight: 800;
+  letter-spacing: -0.04em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere;
+}
+.big small { font-size: 0.32em; letter-spacing: 0; font-weight: 700; color: var(--muted); -webkit-text-fill-color: var(--muted); }
+.per { margin: 0; color: var(--muted); }
+.spend { margin-top: 16px; display: grid; gap: 8px; }
+.spend p { margin: 0; }
+.line { font-variant-numeric: tabular-nums; }
+.line.good { color: var(--primary); font-weight: 700; }
+.line.on, .line.win { color: var(--gold-ink); font-weight: 700; }
+.line.over { color: var(--amber); font-weight: 700; }
+.line.none, .line.nudge { color: var(--muted); }
+.bar { height: 10px; border-radius: 999px; background: var(--accent); overflow: hidden; }
+.bar span {
+  display: block; height: 100%; width: 0; border-radius: inherit; position: relative; overflow: hidden;
+  background: linear-gradient(90deg, var(--primary), var(--gold)); transition: width .35s cubic-bezier(.22, 1, .36, 1);
+}
+.bar.over span { background: var(--amber); }
+.bar span::after {
+  content: ""; position: absolute; inset: 0; animation: shimmer 2.4s linear infinite;
+  background: linear-gradient(90deg, transparent, hsl(0 0% 100% / .45), transparent);
+}
+@keyframes shimmer { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+.summary .next { margin-top: 14px; }
+
+.budget { display: grid; gap: 6px; margin-bottom: 18px; }
+.budget > label { font-weight: 700; }
+.budget-fields { display: flex; flex-wrap: wrap; gap: 8px; }
+.budget-fields input { flex: 1 1 10rem; min-width: 0; font-size: 1.1rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.hint, .empty { margin: 0; color: var(--muted); font-size: 0.88rem; }
+.section {
+  margin: 0 0 10px; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase;
+  color: var(--muted); display: flex; align-items: baseline; gap: 8px;
+}
+.count { letter-spacing: 0; font-variant-numeric: tabular-nums; color: var(--ink); }
+.list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.row { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface-solid); min-width: 0; }
+.row.bought { background: var(--accent); border-color: transparent; }
+.row-who { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+.row-who input { width: 100%; min-width: 0; }
+.row-who .p-idea { grid-column: 1 / -1; grid-row: 2; }
+.p-name { font-weight: 700; }
+.row-money { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.field { display: inline-flex; align-items: center; gap: 8px; font-size: 0.85rem; font-weight: 600; color: var(--muted); }
+.field input { width: 6.5rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.tick {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px 0 11px;
+  border-radius: 12px; border: 1px solid var(--line); background: var(--surface-solid); cursor: pointer; font-weight: 600; user-select: none;
+}
+.tick input { width: 18px; height: 18px; margin: 0; accent-color: var(--primary); }
+.tick:has(input:checked) { border-color: var(--primary); color: var(--primary); }
+.note { margin: 0; font-size: 0.88rem; color: var(--muted); }
+.note.win { color: var(--primary); font-weight: 700; }
+.ghost {
+  appearance: none; background: transparent; border: 0; color: var(--muted); font: inherit; font-size: 0.9rem;
+  min-height: 44px; padding: 0 10px; border-radius: 12px; cursor: pointer;
+}
+.ghost:hover { color: var(--ink); background: var(--accent); }
+.add { margin-top: 16px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  appearance: none; border: 1px solid var(--line); background: var(--surface-solid); color: var(--ink);
+  border-radius: 999px; min-height: 44px; padding: 0 15px; font: inherit; font-weight: 600; cursor: pointer;
+}
+.chip:hover { border-color: var(--primary); color: var(--primary); }
+.undo, .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 12px; color: var(--muted); font-size: 0.9rem; }
+
+.invite h2 { margin: 0 0 6px; font-size: 1.3rem; letter-spacing: -0.02em; }
+.invite p { margin: 0; color: var(--muted); max-width: 38em; }
+.points { list-style: none; padding: 0; margin: 12px 0 14px; display: grid; gap: 8px; }
+.points li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 8px; align-items: start; }
+.points svg { width: 18px; height: 18px; color: var(--primary); margin-top: 2px; }
+.fine { margin-bottom: 10px !important; color: var(--ink) !important; font-weight: 600; }
+.copy-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 10px; }
+.copied { color: var(--primary); font-weight: 600; font-size: 0.9rem; }
+details.how summary { cursor: pointer; color: var(--ink); font-weight: 700; min-height: 44px; display: flex; align-items: center; }
+details.how ul { margin: 4px 0 4px; padding-left: 1.1rem; color: var(--muted); display: grid; gap: 6px; max-width: 40em; }
+footer { text-align: center; color: var(--muted); font-size: 0.85rem; padding-top: 4px; }
+footer b { color: var(--ink); }
+.confetti { position: fixed; inset: 0; pointer-events: none; z-index: 50; }
+@media (min-width: 600px) {
+  .row-who { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) auto; }
+  .row-who .p-idea { grid-column: auto; grid-row: auto; }
+}
+@media (max-width: 420px) {
+  .card { padding: 15px; border-radius: 18px; }
+  .row { padding: 11px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .orb, .bar span::after { animation: none; }
+  .bar span { transition: none; }
+}
+</style>
+</head>
+<body>
+<div class="mesh" aria-hidden="true"><div class="orb a"></div><div class="orb b"></div><div class="orb c"></div></div>
+<main class="wrap">
+  <header class="top">
+    <div class="brand"><span class="wordmark">Trim</span><span class="tag">Gift Planner</span></div>
+    <span class="safe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg><span id="safe-text">Runs on your device</span></span>
+  </header>
+
+  <section>
+    <p class="kicker">A free tool from Trim</p>
+    <h1>How much should you put aside each week for Christmas gifts?</h1>
+    <p class="lede">Set a budget, list who you’re buying for and tick gifts off as you go. You’ll see what’s left, and what to put aside each week until 25 December.</p>
+  </section>
+
+  <div class="example" id="banner" hidden></div>
+  <section class="card summary" id="summary" aria-live="polite"></section>
+
+  <section class="card" aria-labelledby="people-title">
+    <div class="budget">
+      <label for="budget">Your gift budget</label>
+      <div class="budget-fields">
+        <input id="budget" type="text" inputmode="decimal" autocomplete="off" maxlength="20" placeholder="For example, 350">
+        <label class="sr" for="currency">Currency</label>
+        <select id="currency">
+          <option value="GBP">GBP</option><option value="USD">USD</option><option value="EUR">EUR</option>
+          <option value="AUD">AUD</option><option value="PLN">PLN</option><option value="VND">VND</option>
+        </select>
+      </div>
+      <p class="hint" id="budget-hint" hidden></p>
+    </div>
+    <h2 class="section" id="people-title">Who you’re buying for <span class="count" id="count">0</span></h2>
+    <ul class="list" id="list"></ul>
+    <p class="empty" id="empty" hidden>Nobody on your list yet. Tap a name below to add the first person.</p>
+    <div class="add">
+      <p class="eyebrow">Add someone</p>
+      <div class="chips">
+        <button class="chip" type="button" data-act="chip" data-name="Mum">Mum</button>
+        <button class="chip" type="button" data-act="chip" data-name="Dad">Dad</button>
+        <button class="chip" type="button" data-act="chip" data-name="Partner">Partner</button>
+        <button class="chip" type="button" data-act="chip" data-name="Sister">Sister</button>
+        <button class="chip" type="button" data-act="chip" data-name="Brother">Brother</button>
+        <button class="chip" type="button" data-act="chip" data-name="Friend">Friend</button>
+        <button class="chip" type="button" data-act="chip" data-name="Kids">Kids</button>
+        <button class="chip" type="button" data-act="chip" data-name="Secret Santa">Secret Santa</button>
+        <button class="chip" type="button" data-act="chip" data-name="Colleague">Colleague</button>
+        <button class="chip" type="button" data-act="chip" data-name="">Someone else</button>
+      </div>
+    </div>
+    <div class="undo" id="undo" aria-live="polite" hidden></div>
+    <div class="tools" id="tools" hidden></div>
+  </section>
+
+  <section class="card invite" aria-labelledby="invite-title">
+    <h2 id="invite-title">Keep Christmas out of your monthly budget</h2>
+    <p>Trim is a budget app built to feel encouraging, with streaks and levels instead of red warnings. Log a purchase in three taps.</p>
+    <ul class="points">
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg><span>Star a gift as a Special expense and it stays out of your budget bars and month-end projection, so a generous December doesn’t throw your month off.</span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg><span>Put the gifts in one group, like “Christmas”, and see what they add up to in one place.</span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg><span>They still count in what came in and went out, and one tap shows your month with or without them.</span></li>
+    </ul>
+    <p class="fine">Trim is invite-only for now. Copy this message and send it to the person who shared this page with you.</p>
+    <label class="sr" for="invite-msg">Message asking for an invite</label>
+    <textarea id="invite-msg" class="msg"></textarea>
+    <div class="copy-row">
+      <button class="btn primary" type="button" data-act="copy">Copy message</button>
+      <span class="copied" id="copy-status" aria-live="polite"></span>
+    </div>
+  </section>
+
+  <details class="card how">
+    <summary>How it works</summary>
+    <ul>
+      <li>Your list is saved in this browser, on this device only, and is never sent anywhere. A private window doesn’t keep it.</li>
+      <li>“Put aside” covers the rest of your list: what you planned for everyone you haven’t bought for yet. If someone doesn’t have an amount yet, it uses what’s left of your budget instead.</li>
+      <li>The weeks count one set-aside today and one every 7 days, with the last one before Christmas Day. The weekly amount is rounded up to the penny, so it always covers the total.</li>
+      <li>A bought gift counts at the price you paid, or at its planned amount until you add the price.</li>
+      <li>The countdown uses today’s date on this device.</li>
+    </ul>
+  </details>
+
+  <footer><b>Trim</b> · Trim your spending. Grow your savings.</footer>
+</main>
+<script id="gift-core">
+// The Gift Planner's logic: money in whole pennies, days counted on the viewer's own calendar.
+// Pure functions only (no page access), so the tests in tests/ run this exact block.
+var GiftCore = (function () {
+  'use strict';
+
+  var DAY_MS = 86400000;
+  var MAX_PENNIES = 1e12; // 10,000,000,000 in any currency: a bound that keeps every sum exact
+  var CURRENCIES = ['GBP', 'USD', 'EUR', 'AUD', 'PLN', 'VND'];
+  var LOCALE = { GBP: 'en-GB', USD: 'en-US', EUR: 'en-IE', AUD: 'en-AU', PLN: 'pl-PL', VND: 'vi-VN' };
+  var LIMITS = { name: 60, idea: 80, amount: 20, people: 100 };
+  var NUDGE = 'That happens. Trim a gift or nudge the budget up, whichever feels right.';
+
+  // ---------- days: whole days since 1 Jan 1970, so a time zone or clock change can't move one ----------
+  function dayOf(y, m, d) { return Date.UTC(y, m - 1, d) / DAY_MS; }
+  function yearOf(day) { return new Date(day * DAY_MS).getUTCFullYear(); }
+  // Today on this device's own calendar (a calendar day belongs to the user, not to UTC).
+  function localDay(date) {
+    var now = date || new Date();
+    return dayOf(now.getFullYear(), now.getMonth() + 1, now.getDate());
+  }
+  // The Christmas a new list is for: this year's up to the 25th, next year's from the 26th.
+  function seasonYear(today) {
+    var y = yearOf(today);
+    return today <= dayOf(y, 12, 25) ? y : y + 1;
+  }
+  function countdown(today, year) {
+    var christmas = dayOf(year, 12, 25);
+    if (today < christmas) {
+      var daysLeft = christmas - today;
+      // One set-aside today, then one every 7 days; the last one lands before Christmas Day.
+      return { year: year, christmas: christmas, phase: 'before', daysLeft: daysLeft, weeks: Math.ceil(daysLeft / 7) };
+    }
+    return { year: year, christmas: christmas, phase: today === christmas ? 'day' : 'after', daysLeft: 0, weeks: 0 };
+  }
+
+  // ---------- money ----------
+  var SYMBOLS = /A\$|US\$|[£$€₫đ]|zł|PLN|GBP|USD|EUR|AUD|VND/gi;
+  // A typed price as whole pennies, or null. "25,50" is 25.50 (a decimal comma), "1,234" is 1234.
+  function parseAmount(text) {
+    if (text == null) return null;
+    var s = String(text).replace(SYMBOLS, '').replace(/[\s   ']/g, '');
+    if (!/^\d[\d.,]*$/.test(s)) return null;
+    var whole = s, frac = '';
+    var dot = s.lastIndexOf('.'), comma = s.lastIndexOf(',');
+    if (dot >= 0 && comma >= 0) {
+      // Both marks: the last one is the decimal point and the other one groups thousands.
+      var mark = dot > comma ? '.' : ',', group = mark === '.' ? ',' : '.';
+      var at = s.lastIndexOf(mark);
+      whole = s.slice(0, at); frac = s.slice(at + 1);
+      if (!new RegExp('^\\d{1,3}(\\' + group + '\\d{3})+$').test(whole)) return null;
+      whole = whole.split(group).join('');
+    } else if (dot >= 0 || comma >= 0) {
+      var parts = s.split(dot >= 0 ? '.' : ',');
+      if (parts.length > 2) {
+        if (!/^\d{1,3}$/.test(parts[0])) return null;
+        for (var i = 1; i < parts.length; i++) if (!/^\d{3}$/.test(parts[i])) return null;
+        whole = parts.join('');
+      } else if (/^[1-9]\d{0,2}$/.test(parts[0]) && /^\d{3}$/.test(parts[1])) {
+        whole = parts[0] + parts[1]; // 1,234 is a thousand and more, not one and a bit
+      } else {
+        whole = parts[0]; frac = parts[1];
+      }
+    }
+    if (!/^\d+$/.test(whole) || !/^\d{0,2}$/.test(frac)) return null;
+    var pennies = Number(whole) * 100 + Number((frac + '00').slice(0, 2));
+    return pennies <= MAX_PENNIES ? pennies : null;
+  }
+  // "£75" for whole amounts, "£93.34" otherwise, each currency in its own locale.
+  function formatMoney(pennies, currency) {
+    var units = pennies / 100, whole = pennies % 100 === 0;
+    try {
+      var loc = LOCALE[currency] || 'en-GB';
+      var f = new Intl.NumberFormat(loc, { style: 'currency', currency: currency });
+      if (!whole && f.resolvedOptions().maximumFractionDigits > 0) return f.format(units);
+      return new Intl.NumberFormat(loc, { style: 'currency', currency: currency, minimumFractionDigits: 0, maximumFractionDigits: 0 })
+        .format(Math.round(units));
+    } catch (e) {
+      return whole ? String(Math.round(units)) : units.toFixed(2);
+    }
+  }
+
+  // ---------- the totals: every figure the page shows has its one definition here ----------
+  // list: { year, budget, people: [{ planned, bought, actual }] }, amounts in pennies or null.
+  function summarize(list, today) {
+    list = list || {};
+    var year = typeof list.year === 'number' ? list.year : seasonYear(today);
+    var c = countdown(today, year);
+    var budget = typeof list.budget === 'number' ? list.budget : null;
+    var people = list.people || [];
+    var s = {
+      year: year, phase: c.phase, daysLeft: c.daysLeft, weeks: c.weeks, budget: budget,
+      planned: 0, spent: 0, plannedLeft: 0, savedVsPlan: 0, people: people.length, bought: 0, unpriced: 0,
+    };
+    people.forEach(function (x) {
+      var planned = typeof x.planned === 'number' ? x.planned : null;
+      if (planned != null) s.planned += planned;
+      if (x.bought) {
+        var paid = typeof x.actual === 'number' ? x.actual : planned; // no price yet: counted at its plan
+        s.bought++;
+        if (paid != null) s.spent += paid;
+        if (planned != null && typeof x.actual === 'number') s.savedVsPlan += planned - x.actual;
+      } else if (planned != null) s.plannedLeft += planned;
+      else s.unpriced++;
+    });
+    s.left = budget == null ? null : budget - s.spent;
+    s.listTotal = s.spent + s.plannedLeft;
+    s.listVsBudget = budget == null ? null : budget - s.listTotal;
+    // What still needs putting aside: the rest of the list, or the budget while the list has gaps.
+    if (!s.people) { s.toFind = Math.max(0, s.left || 0); s.basis = s.toFind > 0 ? 'budget' : 'none'; }
+    else if (s.bought === s.people) { s.toFind = 0; s.basis = 'done'; }
+    else if (s.unpriced && s.left != null && s.left > s.plannedLeft) { s.toFind = s.left; s.basis = 'budget'; }
+    else { s.toFind = s.plannedLeft; s.basis = 'list'; }
+    // Rounded up to the penny, so the weeks always cover it.
+    s.perWeek = s.weeks > 0 && s.toFind > 0 ? Math.ceil(s.toFind / s.weeks) : 0;
+    return s;
+  }
+
+  // ---------- the words: warm coach, never accountant; celebrate wins, fail quietly ----------
+  function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
+  function words(s, currency) {
+    var m = function (n) { return formatMoney(n, currency); };
+    var w = { countdown: '', label: '', big: '', unit: '', sub: '', left: '', mood: 'none', nudge: '', list: '', wins: '', result: '' };
+    if (s.phase === 'before') w.countdown = plural(s.daysLeft, 'day', 'days') + ' to go';
+    else if (s.phase === 'day') w.countdown = 'Christmas Day 🎄';
+    else w.countdown = 'Christmas ' + s.year + ' is done';
+
+    if (s.budget == null) w.left = 'Set a budget to see what’s left';
+    else if (s.left > 0) { w.left = m(s.left) + ' left of ' + m(s.budget); w.mood = 'good'; }
+    else if (s.left === 0) { w.left = 'Right on budget'; w.mood = 'on'; }
+    else { w.left = m(-s.left) + ' over your ' + m(s.budget) + ' budget'; w.mood = 'over'; }
+
+    if (s.people) {
+      if (s.unpriced) w.list = 'Your list comes to ' + m(s.listTotal) + ' so far, with ' + plural(s.unpriced, 'person', 'people') + ' still to price.';
+      else if (s.listVsBudget == null) w.list = 'Your list comes to ' + m(s.listTotal) + '.';
+      else if (s.listVsBudget > 0) w.list = 'Your list comes to ' + m(s.listTotal) + ', leaving ' + m(s.listVsBudget) + ' spare.';
+      else if (s.listVsBudget === 0) w.list = 'Your list comes to exactly your budget.';
+      else w.list = 'Your list comes to ' + m(s.listTotal) + ', ' + m(-s.listVsBudget) + ' more than your budget.';
+    }
+    // A gentle nudge, only while there is still a gift left to trim.
+    var stillToBuy = s.people > s.bought;
+    if (s.phase === 'before' && stillToBuy && s.budget != null && (s.left < 0 || (!s.unpriced && s.listVsBudget < 0))) w.nudge = NUDGE;
+    if (s.savedVsPlan > 0) w.wins = m(s.savedVsPlan) + ' under plan' + (s.phase === 'before' ? ' so far' : '') + ' 🎉';
+
+    if (s.phase === 'before') {
+      if (s.basis === 'done') {
+        w.label = 'Your list'; w.big = 'All done'; w.sub = 'Everyone on your list is bought for 🎉';
+      } else {
+        var what = 'the rest of your ' + (s.basis === 'budget' ? 'budget' : 'list');
+        w.label = 'Put aside'; w.big = m(s.perWeek); w.unit = s.weeks === 1 ? 'this week' : 'a week';
+        if (s.basis === 'none') w.sub = 'Add your budget or the people you’re buying for.';
+        else if (!s.toFind) w.sub = 'Nothing more to put aside.';
+        else if (s.weeks === 1) w.sub = 'to cover ' + what + ' before Christmas Day';
+        else w.sub = 'for the next ' + s.weeks + ' weeks, to cover ' + what;
+      }
+    } else {
+      w.label = 'You spent'; w.big = m(s.spent); w.unit = 'on gifts';
+      if (s.budget != null) {
+        if (s.left > 0) w.result = 'Came in ' + m(s.left) + ' under 🎉';
+        else if (s.left === 0) w.result = 'Right on budget 🎉';
+        else w.result = 'Came in ' + m(-s.left) + ' over. Worth a bigger budget next year?';
+      }
+      w.sub = w.result;
+    }
+    return w;
+  }
+
+  // ---------- the saved list (raw text, exactly as typed) ----------
+  function clip(v, max) { return typeof v === 'string' ? v.slice(0, max) : ''; }
+  // A clean list from what localStorage held, or null. Never trusts the shape it finds.
+  function readSaved(json) {
+    var data;
+    try { data = JSON.parse(json); } catch (e) { return null; }
+    if (!data || typeof data !== 'object' || Array.isArray(data) || data.v !== 1 || !Array.isArray(data.people)) return null;
+    var people = data.people.filter(function (x) { return x && typeof x === 'object' && !Array.isArray(x); }).slice(0, LIMITS.people);
+    var year = data.year;
+    return {
+      v: 1,
+      year: typeof year === 'number' && year % 1 === 0 && year >= 2000 && year <= 2100 ? year : null,
+      currency: CURRENCIES.indexOf(data.currency) >= 0 ? data.currency : 'GBP',
+      budget: clip(data.budget, LIMITS.amount),
+      people: people.map(function (x, i) {
+        return {
+          id: 'p' + (i + 1), name: clip(x.name, LIMITS.name), idea: clip(x.idea, LIMITS.idea),
+          planned: clip(x.planned, LIMITS.amount), bought: x.bought === true, paid: clip(x.paid, LIMITS.amount),
+        };
+      }),
+    };
+  }
+  // The raw list as pennies, for summarize. The only place the page parses amounts.
+  function listFromRaw(raw) {
+    return {
+      year: typeof raw.year === 'number' ? raw.year : null,
+      budget: parseAmount(raw.budget),
+      people: (raw.people || []).map(function (x) {
+        // A price paid only counts once the gift is ticked as bought.
+        return { name: x.name, idea: x.idea, planned: parseAmount(x.planned), bought: !!x.bought, actual: x.bought ? parseAmount(x.paid) : null };
+      }),
+    };
+  }
+  // The made-up example the page opens on. None of it is anyone's real list.
+  function sampleList(today) {
+    var gifts = [
+      ['Mum', 'Cashmere scarf', '60', true, '52'],
+      ['Dad', 'Gardening gloves and seeds', '40', true, '40'],
+      ['Nana', 'Photo calendar', '20', true, '24'],
+      ['Sam', 'Concert tickets', '90', false, ''],
+      ['Priya', 'Cookbook', '25', false, ''],
+      ['Leo, age 7', 'Lego set', '35', false, ''],
+      ['Secret Santa at work', 'Something under £15', '15', false, ''],
+    ];
+    return {
+      v: 1, year: seasonYear(today), currency: 'GBP', budget: '350',
+      people: gifts.map(function (g, i) { return { id: 'p' + (i + 1), name: g[0], idea: g[1], planned: g[2], bought: g[3], paid: g[4] }; }),
+    };
+  }
+
+  return {
+    dayOf: dayOf, localDay: localDay, seasonYear: seasonYear, countdown: countdown, parseAmount: parseAmount,
+    formatMoney: formatMoney, summarize: summarize, words: words, readSaved: readSaved, listFromRaw: listFromRaw,
+    sampleList: sampleList, CURRENCIES: CURRENCIES, LIMITS: LIMITS, STORAGE_KEY: 'trim-gift-planner:v1',
+  };
+})();
+</script>
+<script>
+// The page: draws what GiftCore works out, and keeps the viewer's own list in this browser only.
+// The example is never saved. Every typed text is escaped before it goes into the page.
+(function () {
+  'use strict';
+  var G = window.GiftCore;
+  var KEY = G.STORAGE_KEY;
+  var reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var el = function (id) { return document.getElementById(id); };
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function today() { return G.localDay(new Date()); }
+  function clone(raw) { return JSON.parse(JSON.stringify(raw)); }
+
+  // ---------- storage: this browser only, and the page works without it ----------
+  var canSave = (function () {
+    try { localStorage.setItem(KEY + ':check', '1'); localStorage.removeItem(KEY + ':check'); return true; } catch (e) { return false; }
+  })();
+  function loadSaved() {
+    try { var text = localStorage.getItem(KEY); return text ? G.readSaved(text) : null; } catch (e) { return null; }
+  }
+  function save() {
+    if (state.mode !== 'mine' || !state.mine) return;
+    try { localStorage.setItem(KEY, JSON.stringify(state.mine)); } catch (e) { canSave = false; renderChip(); renderTools(); }
+  }
+
+  var saved = loadSaved();
+  var state = { mode: saved ? 'mine' : 'example', mine: saved, example: G.sampleList(today()), seq: 0, undo: null, inviteEdited: false, lastPct: 0 };
+  function raw() { return state.mode === 'mine' ? state.mine : state.example; }
+  function money(n) { return G.formatMoney(n, raw().currency); }
+  function summary() { return G.summarize(G.listFromRaw(raw()), today()); }
+  function findPerson(id) {
+    var people = raw().people;
+    for (var i = 0; i < people.length; i++) if (people[i].id === id) return people[i];
+    return null;
+  }
+  function freshList() { return { v: 1, year: G.seasonYear(today()), currency: raw().currency, budget: '', people: [] }; }
+  function byKey(key) { return document.querySelector('[data-key="' + (window.CSS && CSS.escape ? CSS.escape(key) : key) + '"]'); }
+  function focusKey(key) {
+    var n = byKey(key);
+    if (!n) return;
+    n.focus({ preventScroll: true });
+    n.scrollIntoView({ block: 'center', behavior: reduceMotion ? 'auto' : 'smooth' });
+  }
+  function attrs(act, id) { return ' data-act="' + act + '" data-id="' + esc(id) + '" data-key="' + act + ':' + esc(id) + '"'; }
+
+  // ---------- drawing ----------
+  function renderChip() {
+    el('safe-text').textContent = state.mode === 'example' ? 'Runs on your device'
+      : canSave ? 'Saved on this device only' : 'Saving is off in this browser';
+  }
+  function renderBanner() {
+    var b = el('banner');
+    b.hidden = state.mode !== 'example';
+    b.innerHTML = b.hidden ? '' : '<p><b>This is a made-up example.</b> None of these names or figures are yours. Try ticking a gift, then start your own list.</p>' +
+      '<button class="btn primary" type="button" data-act="' + (state.mine ? 'back-mine' : 'start-mine') + '">' +
+      (state.mine ? 'Back to my list' : 'Start my own list') + '</button>';
+  }
+  function renderSummary() {
+    var s = summary(), w = G.words(s, raw().currency);
+    var pct = s.budget > 0 ? Math.min(100, (s.spent / s.budget) * 100) : 0;
+    var html = '<div class="sum-head"><p class="label">' + esc(w.label) + '</p><span class="pill">' + esc(w.countdown) + '</span></div>' +
+      '<p class="big">' + esc(w.big) + (w.unit ? '<small> ' + esc(w.unit) + '</small>' : '') + '</p>' +
+      (w.sub ? '<p class="per">' + esc(w.sub) + '</p>' : '');
+    var lines = '';
+    if (s.budget != null && s.budget > 0) {
+      lines += '<div class="bar' + (w.mood === 'over' ? ' over' : '') + '" role="img" aria-label="' + esc(money(s.spent) + ' spent of ' + money(s.budget)) +
+        '"><span style="width:' + state.lastPct.toFixed(1) + '%"></span></div>';
+    }
+    if (s.phase === 'before') {
+      lines += '<p class="line ' + w.mood + '">' + esc(w.left) + '</p>';
+      if (w.list) lines += '<p class="line">' + esc(w.list) + '</p>';
+    }
+    if (w.nudge) lines += '<p class="line nudge">' + esc(w.nudge) + '</p>';
+    if (w.wins) lines += '<p class="line win">' + esc(w.wins) + '</p>';
+    if (lines) html += '<div class="spend">' + lines + '</div>';
+    if (s.phase !== 'before' && state.mode === 'mine') {
+      html += '<button class="btn primary next" type="button" data-act="next-year">Start a list for Christmas ' + G.seasonYear(today()) + '</button>';
+    }
+    el('summary').innerHTML = html;
+    var fill = el('summary').querySelector('.bar span');
+    if (fill) { void fill.offsetWidth; fill.style.width = pct.toFixed(1) + '%'; }
+    state.lastPct = pct;
+    return s;
+  }
+  function noteFor(x) {
+    var planned = G.parseAmount(x.planned), paid = G.parseAmount(x.paid);
+    if (x.planned.trim() && planned == null) return { cls: '', text: 'Type the amount as a number, like 25 or 25.50.' };
+    if (x.bought && x.paid.trim() && paid == null) return { cls: '', text: 'Type the price as a number, like 25 or 25.50.' };
+    if (x.bought && planned != null && paid != null && paid !== planned) {
+      return paid < planned ? { cls: 'win', text: money(planned - paid) + ' under plan 🎉' } : { cls: '', text: money(paid - planned) + ' over plan' };
+    }
+    if (x.bought && planned != null && !x.paid.trim()) return { cls: '', text: 'Counted at ' + money(planned) + ' until you add the price.' };
+    return { cls: '', text: '' };
+  }
+  function renderNote(x) {
+    var n = el('note-' + x.id);
+    if (!n) return;
+    var note = noteFor(x);
+    n.textContent = note.text;
+    n.className = 'note' + (note.cls ? ' ' + note.cls : '');
+    n.hidden = !note.text;
+  }
+  function moneyField(act, label, x) {
+    var who = x.name || 'this person';
+    return '<label class="field">' + label + '<input type="text" inputmode="decimal" autocomplete="off" maxlength="' + G.LIMITS.amount +
+      '" value="' + esc(x[act]) + '" placeholder="0" aria-label="' + esc(label + ' for ' + who) + '"' + attrs(act, x.id) + '></label>';
+  }
+  function rowHTML(x) {
+    var who = x.name || 'this person';
+    return '<li class="row' + (x.bought ? ' bought' : '') + '"><div class="row-who">' +
+      '<input class="p-name" type="text" maxlength="' + G.LIMITS.name + '" value="' + esc(x.name) + '" placeholder="Who’s it for?" aria-label="Who it’s for"' + attrs('name', x.id) + '>' +
+      '<input class="p-idea" type="text" maxlength="' + G.LIMITS.idea + '" value="' + esc(x.idea) + '" placeholder="Gift idea (optional)" aria-label="' + esc('Gift idea for ' + who) + '"' + attrs('idea', x.id) + '>' +
+      '<button class="ghost" type="button"' + attrs('remove', x.id) + ' aria-label="' + esc('Remove ' + who) + '">Remove</button></div>' +
+      '<div class="row-money">' + moneyField('planned', 'Planned', x) +
+      '<label class="tick"><input type="checkbox"' + attrs('bought', x.id) + (x.bought ? ' checked' : '') + '><span>Bought it</span></label>' +
+      (x.bought ? moneyField('paid', 'Paid', x) : '') + '</div>' +
+      '<p class="note" id="note-' + esc(x.id) + '" hidden></p></li>';
+  }
+  function renderBudget() {
+    var r = raw(), input = el('budget'), hint = el('budget-hint');
+    if (input.value !== r.budget) input.value = r.budget;
+    el('currency').value = r.currency;
+    var bad = r.budget.trim() && G.parseAmount(r.budget) == null;
+    hint.textContent = bad ? 'Type the budget as a number, like 350.' : '';
+    hint.hidden = !bad;
+  }
+  function renderList() {
+    var people = raw().people;
+    el('count').textContent = String(people.length);
+    el('list').innerHTML = people.map(rowHTML).join('');
+    el('list').hidden = !people.length;
+    el('empty').hidden = !!people.length;
+    people.forEach(renderNote);
+  }
+  function renderUndo() {
+    var u = el('undo');
+    u.hidden = !state.undo;
+    u.innerHTML = state.undo ? '<span>' + esc(state.undo.text) + '</span><button class="btn quiet" type="button" data-act="undo">Undo</button>' : '';
+  }
+  function renderTools() {
+    var t = el('tools');
+    t.hidden = state.mode !== 'mine';
+    t.innerHTML = t.hidden ? '' : '<span>' + (canSave ? 'Your list is saved in this browser only.' : 'This browser isn’t saving, so keep this tab open.') + '</span>' +
+      '<button class="btn quiet" type="button" data-act="show-example">Show the example</button>' +
+      '<button class="btn quiet" type="button" data-act="start-over">Start over</button>';
+  }
+  function renderInvite() {
+    if (state.inviteEdited) return;
+    var n = state.mode === 'mine' ? state.mine.people.length : 0;
+    el('invite-msg').value = n
+      ? 'Hi! I tried the Trim gift planner to plan presents for ' + n + (n === 1 ? ' person' : ' people') + '. Could I have an invite to Trim?'
+      : 'Hi! I tried the Trim gift planner. Could I have an invite to Trim?';
+  }
+  function render() {
+    var active = document.activeElement;
+    var key = active && active.getAttribute ? active.getAttribute('data-key') : null;
+    renderChip(); renderBanner(); renderSummary(); renderBudget(); renderList(); renderUndo(); renderTools(); renderInvite();
+    var again = key ? byKey(key) : null;
+    if (again) again.focus({ preventScroll: true });
+  }
+
+  // ---------- actions ----------
+  function keepUndo(text) { state.undo = { mine: clone(state.mine), text: text }; }
+  function addPerson(name) {
+    var people = raw().people;
+    if (people.length >= G.LIMITS.people) return;
+    var x = { id: 'n' + (++state.seq), name: name || '', idea: '', planned: '', bought: false, paid: '' };
+    people.push(x);
+    save(); render();
+    focusKey((name ? 'planned:' : 'name:') + x.id);
+  }
+  function copyInvite() {
+    var box = el('invite-msg'), out = el('copy-status');
+    var fallback = function () { box.focus(); box.select(); out.textContent = 'Copying was blocked here. The message is selected, so copy it from the box.'; };
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(box.value).then(function () {
+          out.textContent = 'Copied. Paste it into a message to the person who shared this page.';
+        }, fallback);
+      } else fallback();
+    } catch (e) { fallback(); }
+  }
+
+  // A burst of confetti when a gift is ticked off (a bigger one when everyone is). Skipped for reduced motion.
+  function burst(from, count) {
+    if (reduceMotion) return;
+    var box = from || el('summary').getBoundingClientRect();
+    var w = window.innerWidth, h = window.innerHeight, dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var cv = document.createElement('canvas');
+    cv.className = 'confetti'; cv.width = w * dpr; cv.height = h * dpr; cv.style.width = w + 'px'; cv.style.height = h + 'px';
+    document.body.appendChild(cv);
+    var ctx = cv.getContext('2d');
+    ctx.scale(dpr, dpr);
+    var css = getComputedStyle(document.documentElement);
+    var colors = ['--primary', '--gold', '--mesh-2', '--gold-ink'].map(function (v) { return css.getPropertyValue(v).trim(); });
+    var bits = [];
+    for (var i = 0; i < count; i++) {
+      bits.push({ x: box.left + box.width / 2, y: box.top + Math.min(box.height / 2, 40), vx: (Math.random() - 0.5) * 9,
+        vy: -3 - Math.random() * 8, s: 5 + Math.random() * 5, r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.3, c: colors[i % colors.length] });
+    }
+    var t0 = performance.now();
+    requestAnimationFrame(function frame(now) {
+      var t = now - t0;
+      ctx.clearRect(0, 0, w, h);
+      bits.forEach(function (b) {
+        b.vy += 0.3; b.x += b.vx; b.y += b.vy; b.r += b.vr;
+        ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.r); ctx.globalAlpha = Math.max(0, 1 - t / 1200);
+        ctx.fillStyle = b.c; ctx.fillRect(-b.s / 2, -b.s / 4, b.s, b.s / 2); ctx.restore();
+      });
+      if (t < 1200) requestAnimationFrame(frame); else cv.remove();
+    });
+  }
+
+  // ---------- events ----------
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-act]');
+    if (!b || b.tagName === 'INPUT' || b.tagName === 'SELECT') return;
+    var act = b.getAttribute('data-act'), id = b.getAttribute('data-id');
+    if (act === 'start-mine') {
+      state.mine = freshList(); state.mode = 'mine'; state.undo = null;
+      save(); render(); el('budget').focus();
+    } else if (act === 'back-mine') { state.mode = 'mine'; render(); }
+    else if (act === 'show-example') {
+      state.example = G.sampleList(today()); state.mode = 'example';
+      render(); el('banner').scrollIntoView({ block: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' });
+    } else if (act === 'chip') addPerson(b.getAttribute('data-name'));
+    else if (act === 'remove') {
+      var x = findPerson(id);
+      if (!x) return;
+      if (state.mode === 'mine') keepUndo(x.name ? 'Removed ' + x.name + '.' : 'Removed a blank row.');
+      raw().people = raw().people.filter(function (p) { return p.id !== id; });
+      save(); render();
+    } else if (act === 'start-over') { keepUndo('Your list is cleared.'); state.mine = freshList(); save(); render(); }
+    else if (act === 'next-year') { keepUndo('Here’s a fresh list for Christmas ' + G.seasonYear(today()) + '.'); state.mine = freshList(); save(); render(); }
+    else if (act === 'undo' && state.undo) { state.mine = state.undo.mine; state.mode = 'mine'; state.undo = null; save(); render(); }
+    else if (act === 'copy') copyInvite();
+  });
+  document.addEventListener('change', function (e) {
+    var t = e.target, act = t.getAttribute('data-act'), id = t.getAttribute('data-id');
+    if (t.id === 'currency') { raw().currency = t.value; save(); render(); }
+    else if (act === 'bought') {
+      var x = findPerson(id);
+      if (!x) return;
+      x.bought = t.checked;
+      if (x.bought && !x.paid.trim()) x.paid = x.planned;
+      var from = t.closest('.tick').getBoundingClientRect();
+      save(); render();
+      if (x.bought) burst(from, summary().basis === 'done' ? 140 : 60);
+    }
+  });
+  document.addEventListener('input', function (e) {
+    var t = e.target, act = t.getAttribute('data-act'), id = t.getAttribute('data-id');
+    if (t.id === 'invite-msg') { state.inviteEdited = true; return; }
+    if (t.id === 'budget') { raw().budget = t.value; save(); renderSummary(); renderBudget(); return; }
+    var x = id ? findPerson(id) : null;
+    if (!x || ['name', 'idea', 'planned', 'paid'].indexOf(act) < 0) return;
+    x[act] = t.value;
+    save();
+    if (act === 'planned' || act === 'paid') { renderSummary(); renderNote(x); }
+  });
+  // A tab left open overnight moves on to the new day when it comes back into view.
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) renderSummary(); });
+
+  render();
+})();
+</script>
+</body>
+</html>

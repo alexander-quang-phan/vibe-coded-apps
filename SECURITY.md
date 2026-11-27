@@ -127,12 +127,21 @@ helmet({
 - React escapes by default — no `dangerouslySetInnerHTML` anywhere in the client.
 - User-entered strings (transaction notes, category names, goal names) are stored as-is and rendered as text nodes. No templating that interpolates HTML.
 - All DB access is via parameterised queries through `@supabase/supabase-js` — no raw SQL concatenation.
-- **The Leak Finder page (`client/public/leak-finder/index.html`, 27 Nov 2026) is the one exception to "React escapes by default".**
+- **The Leak Finder page (`client/public/leak-finder/index.html`, 27 Nov 2026) was the first exception to "React escapes by default".**
   It is plain HTML outside React and builds its lists with `innerHTML`. So every value that comes from an uploaded
   statement goes through its `esc()` helper before it is rendered: merchant names, column headers and the file name.
   - **Why it matters:** the page shares the app's origin, and the Supabase session sits in localStorage there. A crafted
     CSV that got script into this page could read a signed-in user's token.
   - **What the page does not do:** it makes no network requests, never touches Supabase and stores nothing.
+  - **The copy in this repo is generated:** keep the escaping in the source, and never hand-edit the copy.
+- **The Christmas Gift Planner page (`client/public/gift-planner/index.html`, 27 Nov 2026) is the second exception, under
+  the same rule.** It also builds its list with `innerHTML`, so every name, gift idea and amount the viewer types goes
+  through its `esc()` helper first.
+  - **The difference:** it stores the viewer's own list in localStorage under one key, `trim-gift-planner:v1`. That is
+    the only key it reads or writes, so it never touches the Supabase session stored beside it.
+  - **Reading the list back:** it uses `GiftCore.readSaved()`, which accepts only the expected shape and trims every
+    string. A tampered entry can't break the page.
+  - **What it does not do:** it makes no network requests and never touches Supabase.
   - **The copy in this repo is generated:** keep the escaping in the source, and never hand-edit the copy.
 
 ## Auth UX rules

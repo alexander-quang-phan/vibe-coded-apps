@@ -286,6 +286,30 @@ tick. It opens on a made-up example that is clearly labelled as one.
   `lead-magnets/subscription-leak-finder/` folder. Rebuild with its `tools/build-hosted.mjs`; never edit the copy here
   by hand.
 
+### Christmas Gift Planner: `/gift-planner/` (27 Nov 2026)
+
+A free page for the run-up to Christmas. Someone sets a gift budget, lists who they're buying for with a planned amount
+each, and ticks gifts off with the price paid. It shows what's spent against the budget, what's left, and how much to
+put aside each week until 25 December, using the device's own date. It opens on a made-up example that is clearly
+labelled as one.
+
+- **Where it lives:** static HTML in `client/public/gift-planner/index.html`, outside React and outside login. It's
+  served the same way as the Leak Finder.
+- **Remembers the list on the device only (Alex, 27 Nov):**
+  - The viewer's own list is kept in localStorage under one key, `trim-gift-planner:v1`. It never reads any other key.
+  - It makes no API calls and never touches Supabase.
+  - The example is never saved, and the page still works when storage is blocked.
+- **The weekly figure:** the rest of the list (the planned amounts for people not bought for yet), divided by the weekly
+  set-asides left before Christmas Day, rounded up to the penny.
+  - While someone on the list has no amount yet, it uses what's left of the budget instead.
+  - On and after the 25th, it shows how the season went instead.
+- **Points to Special expenses:** the invite card explains that starring gifts as Special expenses keeps them out of the
+  monthly budget, and that a special group shows their total in one place.
+- **Ends with an invite request:** the same copyable message as the Leak Finder. It never links to signup.
+- **The copy here is generated:** the source and its 28 tests live outside this repo, in Alex's
+  `lead-magnets/christmas-gift-planner/` folder. Rebuild with its `tools/build-hosted.mjs`; never edit the copy here by
+  hand.
+
 ## Product features deferred (explicitly)
 
 These were in the original vision but intentionally punted past MVP:

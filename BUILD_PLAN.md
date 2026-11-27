@@ -1368,6 +1368,21 @@ page. FEATURES.md → Public tools.
     - The page looks right at desktop and phone width, with no console errors.
   - **Rollback:** promote client `trim-budget-omr3vq6v9…`.
 
+## Phase 20 — public Christmas Gift Planner page (lead magnet) — 2026-11-27
+
+**What Alex asked (27 Nov):**
+1. Lead magnet #4 from the same list.
+2. He said yes to keeping the list on the viewer's device.
+3. Then: "Yes, host it after publishing".
+
+It was built and tested outside this repo (28 tests, written first). This repo carries only the generated page. See
+FEATURES.md → Public tools, and SECURITY.md → the second `innerHTML` exception.
+
+- [x] **20.1** Added `client/public/gift-planner/index.html`: static, no login, no network, with one localStorage key.
+  - `npm run build` passes, and the page lands in `dist/gift-planner/` unchanged (46,294 bytes).
+  - No server change and no migration, so only the client deploys.
+- [ ] **20.2** Deploy the client, then check `/gift-planner/` live at desktop and phone width with a clean console.
+
 ## Deferred further (flagged in FEATURES.md, don't start without explicit ask)
 
 **Deferred during Phase 6 plan review (2026-05-08):**
