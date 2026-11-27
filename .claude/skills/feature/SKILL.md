@@ -18,10 +18,12 @@ Read TRIM.md, ARCHITECTURE.md, FEATURES.md, SECURITY.md, and BUILD_PLAN.md. Then
 
 ## 3. Verify — this is the step that matters
 - `npm run build` in `client/` must pass; restart the server if touched.
+- Server code changed → `npm test` in `server/` must pass. The client has no tests, so the click-through below is its check.
+- In the dev mock or the preview harness, look at every screen you changed at desktop and phone width, click every button on them (mock data, so it is safe), and check the console shows no errors.
 - Launch the app and navigate to the feature. **An agent has no Supabase login** — when you cannot log in, verify the real component rather than declaring it done: a throwaway Vite entry (`client/preview.html` + `src/preview.jsx`) rendering the real page with the TanStack Query cache pre-seeded from the mock API's actual payload (`staleTime: Infinity, retry: false` so it never makes an authenticated call). Delete the harness afterwards, and say plainly what remains unverified without Alex's login.
 - If it isn't reachable from the UI, it isn't done — wire up the navigation/entry point now.
 
 ## 4. Close out
 - Update BUILD_PLAN.md (mark progress) and FEATURES.md (describe the new behavior). Update SECURITY.md if auth/data paths changed.
 - Commit with a clear message.
-- Final report to Alex must include: what was built, **exactly where to find it in the UI**, what he should manually test, and whether it still needs a merge to `main` before it can deploy.
+- Final report to Alex must include: what was built, **exactly where to find it in the UI**, what he should manually test, and whether it still needs a merge to `main` before it can deploy. End it with a **Checks run** list: build, tests, screens looked at, buttons clicked, and the commit hash.
