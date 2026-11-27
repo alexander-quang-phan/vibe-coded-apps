@@ -1,6 +1,13 @@
 # Chat Handoff — updated 2026-11-18 (TRIPS + ROUND 2 LIVE; encryption still off)
 
 ## DUAL-AGENT BATON  (both models: update this the MOMENT you finish work)
+- Latest (27 Nov): **the public Leak Finder page is LIVE** at https://trim-budget.vercel.app/leak-finder/
+                  (BUILD_PLAN Phase 19).
+                  - **What changed:** a static page only, with no server change and no migration. Client deploy
+                    `trim-budget-6mo6rcsra…`.
+                  - **Rollback:** promote client `trim-budget-omr3vq6v9…`.
+                  - **The copy here is generated** from its source outside this repo; never edit it by hand.
+                    Everything below is unchanged.
 - Current stage:  **Trips round 2 is LIVE (18 Nov):** category budgets inside each city ("Budget each city by
                   category") and the Special panel led by this month's spend, every group and keep-out trip listed at
                   its all-time total. 017c applied (Supabase migration `trip_city_budgets`), `main` pushed, trim-api
