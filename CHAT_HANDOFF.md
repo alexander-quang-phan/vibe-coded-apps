@@ -1,7 +1,10 @@
 # Chat Handoff — updated 2026-11-18 (TRIPS + ROUND 2 LIVE; encryption still off)
 
 ## DUAL-AGENT BATON  (both models: update this the MOMENT you finish work)
-- Latest (27 Nov, late): **the public Christmas Gift Planner is LIVE** at https://trim-budget.vercel.app/gift-planner/
+- Latest (2 Dec): **the Leak Finder's three small labels are now 12px or more** (BUILD_PLAN 19.3–19.4).
+                  - **What changed:** CSS only. Client deploy `trim-budget-gn6bldvl2…`.
+                  - **Rollback:** promote client `trim-budget-bwcts75ga…`.
+- Earlier (27 Nov, late): **the public Christmas Gift Planner is LIVE** at https://trim-budget.vercel.app/gift-planner/
                   (BUILD_PLAN Phase 20).
                   - **What changed:** a static page only, with no server change and no migration. It stores the
                     viewer's list in one localStorage key, `trim-gift-planner:v1` (see SECURITY.md). Client deploy

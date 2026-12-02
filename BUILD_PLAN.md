@@ -1373,7 +1373,16 @@ page. FEATURES.md → Public tools.
     look", "Not counted") from 11.84px to 12.48px, and the small uppercase labels from 11.52px to 12px.
   - The change is CSS only, so its 27 tests still pass.
   - `npm run build` passes, and the page lands in `dist/leak-finder/` unchanged (80,342 bytes).
-- [ ] **19.4** Deploy the client, then check `/leak-finder/` live at desktop and phone width with a clean console.
+- [x] **19.4** Shipped 2026-12-02. `main` was fast-forwarded to `8ba35d9` and pushed; nothing else was waiting on
+  `main`.
+  - Deployed the client only: `trim-budget-gn6bldvl2…`, Ready, Production.
+  - **Checked live:**
+    - `/leak-finder/` and `/leak-finder` both return 200, byte-identical to the commit (80,342 bytes).
+    - `/gift-planner/` and `/` are unchanged.
+    - At 375 (dark) the labels measure 12px, 12px and 12.48px. Nothing on the page is under 12px, collapsed sections
+      included, and there's no sideways scroll.
+    - At 1280 (light), ticking a row still shows what you'd keep. No requests to other hosts, no console errors.
+  - **Rollback:** promote client `trim-budget-bwcts75ga…`.
 
 ## Phase 20 — public Christmas Gift Planner page (lead magnet) — SHIPPED AND LIVE 2026-11-27
 
