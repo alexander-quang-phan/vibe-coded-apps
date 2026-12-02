@@ -1367,6 +1367,13 @@ page. FEATURES.md → Public tools.
     - `/` still serves the app.
     - The page looks right at desktop and phone width, with no console errors.
   - **Rollback:** promote client `trim-budget-omr3vq6v9…`.
+- [x] **19.3** Raised three small labels to 12px or more (Alex, 2 Dec: "Fix both things"). The Gift Planner's page audit
+  had caught the same thing on 27 Nov.
+  - **What changed:** the "Leak Finder" tag went from 10.88px to 12px, the section headings ("Subscriptions", "Worth a
+    look", "Not counted") from 11.84px to 12.48px, and the small uppercase labels from 11.52px to 12px.
+  - The change is CSS only, so its 27 tests still pass.
+  - `npm run build` passes, and the page lands in `dist/leak-finder/` unchanged (80,342 bytes).
+- [ ] **19.4** Deploy the client, then check `/leak-finder/` live at desktop and phone width with a clean console.
 
 ## Phase 20 — public Christmas Gift Planner page (lead magnet) — SHIPPED AND LIVE 2026-11-27
 
