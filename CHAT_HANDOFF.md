@@ -1,7 +1,13 @@
 # Chat Handoff — updated 2026-11-18 (TRIPS + ROUND 2 LIVE; encryption still off)
 
 ## DUAL-AGENT BATON  (both models: update this the MOMENT you finish work)
-- Latest (2 Dec): **the Leak Finder's three small labels are now 12px or more** (BUILD_PLAN 19.3–19.4).
+- Latest (3 Dec): **the public Payday Gap Planner is LIVE** at https://trim-budget.vercel.app/payday-gap/
+                  (BUILD_PLAN Phase 21).
+                  - **What changed:** a static page only, with no server change and no migration. It stores nothing
+                    (see SECURITY.md, the third `innerHTML` exception). Client deploy `trim-budget-2jpm5b7an…`.
+                  - **Rollback:** promote client `trim-budget-gn6bldvl2…`.
+                  - **The copy here is generated** from its source outside this repo; never edit it by hand.
+- Earlier (2 Dec): **the Leak Finder's three small labels are now 12px or more** (BUILD_PLAN 19.3–19.4).
                   - **What changed:** CSS only. Client deploy `trim-budget-gn6bldvl2…`.
                   - **Rollback:** promote client `trim-budget-bwcts75ga…`.
 - Earlier (27 Nov, late): **the public Christmas Gift Planner is LIVE** at https://trim-budget.vercel.app/gift-planner/

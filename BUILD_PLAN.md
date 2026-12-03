@@ -1410,7 +1410,7 @@ FEATURES.md → Public tools, and SECURITY.md → the second `innerHTML` excepti
     - Ticking an example gift works and saves nothing.
   - **Rollback:** promote client `trim-budget-6mo6rcsra…`.
 
-## Phase 21 — public Payday Gap Planner page (lead magnet) — 2026-12-03
+## Phase 21 — public Payday Gap Planner page (lead magnet) — SHIPPED AND LIVE 2026-12-03
 
 **What Alex asked:**
 1. Idea 1 from the 2 Dec lead-magnet audit, built and published as a private artifact on 2 Dec.
@@ -1422,7 +1422,18 @@ FEATURES.md → Public tools, and SECURITY.md → the third `innerHTML` exceptio
 - [x] **21.1** Added `client/public/payday-gap/index.html`: static, no login, no network, no storage.
   - `npm run build` passes, and the page lands in `dist/payday-gap/` unchanged (46,470 bytes).
   - No server change and no migration, so only the client deploys.
-- [ ] **21.2** Deploy the client, then check `/payday-gap/` live at desktop and phone width with a clean console.
+- [x] **21.2** Shipped 2026-12-03 on Alex's "Yes, host it".
+  - `main` was fast-forwarded to `958d8e7` and pushed; nothing else was waiting on `main`, and the client hadn't
+    changed since the last deploy.
+  - Deployed the client only: `trim-budget-2jpm5b7an…`, Ready, Production.
+  - **Checked live:**
+    - `/payday-gap/` and `/payday-gap` both return 200, byte-identical to the commit (46,470 bytes).
+    - `/leak-finder/` and `/gift-planner/` are byte-identical to their commits, and `/` still serves the app.
+    - At 375 (dark) and 1280 (light): nothing under 12px, no low contrast, no sideways scroll, no requests to other
+      hosts and no console errors. The "bills take everything" state passes the same audit.
+    - The example's sums are right (£25.42 a day; £29.57 after moving Council tax), and nothing is stored: no
+      localStorage, sessionStorage or cookies.
+  - **Rollback:** promote client `trim-budget-gn6bldvl2…`.
 
 ## Deferred further (flagged in FEATURES.md, don't start without explicit ask)
 
