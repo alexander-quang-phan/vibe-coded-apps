@@ -144,6 +144,15 @@ helmet({
   - **What it does not do:** it makes no network requests and never touches Supabase.
   - **The copy in this repo is generated:** keep the escaping in the source, and never hand-edit the copy.
 
+- **The Payday Gap Planner page (`client/public/payday-gap/index.html`, 3 Dec 2026) is the third exception, under the
+  same rule.** It builds its bill list and summary with `innerHTML`, so every bill name and amount the viewer types goes
+  through its `esc()` helper first.
+  - **Checked before shipping:** a bill name of `"><img src=x onerror=…><script>…</script>` showed as plain text in the
+    row, the summary and the undo line, and no element or script was created.
+  - **What it does not do:** it makes no network requests, never touches Supabase, and stores nothing (no
+    localStorage, sessionStorage or cookies).
+  - **The copy in this repo is generated:** keep the escaping in the source, and never hand-edit the copy.
+
 ## Auth UX rules
 
 - Login error messages are generic ("Email or password is incorrect") — don't confirm whether an email exists.

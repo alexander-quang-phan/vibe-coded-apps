@@ -1,0 +1,808 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6fbf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d1117" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Payday Gap Planner">
+<meta property="og:description" content="See how much you can spend each day until payday, after the bills still to go out. Nothing is sent or saved.">
+<!-- Built from the Payday Gap Planner source by tools/build-hosted.mjs. Edit the source, not this copy. -->
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Payday Gap Planner</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="See how much you can spend each day until your next payday, after the bills still to go out.">
+<style>
+/* One narrow column, like Trim on a phone: the daily figure first, then the inputs, then the invite. */
+:root {
+  --bg: hsl(150 30% 98%);
+  --surface: hsl(0 0% 100% / 0.8);
+  --surface-solid: hsl(0 0% 100%);
+  --ink: hsl(222 47% 11%);
+  --muted: hsl(215 16% 40%);
+  --line: hsl(214 30% 87%);
+  --primary: hsl(158 64% 29%);
+  --primary-2: hsl(160 70% 22%);
+  --on-primary: hsl(0 0% 100%);
+  --accent: hsl(158 60% 93%);
+  --gold: hsl(40 92% 40%);
+  --gold-ink: hsl(34 90% 29%);
+  --gold-soft: hsl(44 92% 91%);
+  --amber: hsl(28 85% 33%);
+  --amber-soft: hsl(38 95% 91%);
+  --mesh-1: hsl(158 70% 84%);
+  --mesh-2: hsl(205 85% 88%);
+  --mesh-3: hsl(44 95% 85%);
+  --shadow: 0 1px 2px hsl(222 40% 20% / 0.06), 0 10px 28px hsl(158 40% 20% / 0.07);
+  --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: hsl(222 30% 7%); --surface: hsl(222 30% 10% / 0.74); --surface-solid: hsl(222 28% 11%);
+    --ink: hsl(210 40% 97%); --muted: hsl(215 18% 68%); --line: hsl(215 20% 19%);
+    --primary: hsl(158 64% 50%); --primary-2: hsl(160 70% 36%); --on-primary: hsl(222 30% 7%);
+    --accent: hsl(158 40% 15%); --gold: hsl(42 95% 60%); --gold-ink: hsl(42 95% 64%); --gold-soft: hsl(42 50% 14%);
+    --amber: hsl(38 92% 64%); --amber-soft: hsl(36 45% 14%);
+    --mesh-1: hsl(158 60% 22%); --mesh-2: hsl(215 60% 24%); --mesh-3: hsl(270 40% 24%);
+    --shadow: 0 1px 2px hsl(0 0% 0% / 0.3), 0 12px 32px hsl(0 0% 0% / 0.28);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: hsl(222 30% 7%); --surface: hsl(222 30% 10% / 0.74); --surface-solid: hsl(222 28% 11%);
+  --ink: hsl(210 40% 97%); --muted: hsl(215 18% 68%); --line: hsl(215 20% 19%);
+  --primary: hsl(158 64% 50%); --primary-2: hsl(160 70% 36%); --on-primary: hsl(222 30% 7%);
+  --accent: hsl(158 40% 15%); --gold: hsl(42 95% 60%); --gold-ink: hsl(42 95% 64%); --gold-soft: hsl(42 50% 14%);
+  --amber: hsl(38 92% 64%); --amber-soft: hsl(36 45% 14%);
+  --mesh-1: hsl(158 60% 22%); --mesh-2: hsl(215 60% 24%); --mesh-3: hsl(270 40% 24%);
+  --shadow: 0 1px 2px hsl(0 0% 0% / 0.3), 0 12px 32px hsl(0 0% 0% / 0.28);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink);
+  font: 15px/1.5 var(--sans); font-feature-settings: 'cv11', 'ss01', 'ss03'; -webkit-font-smoothing: antialiased;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0;
+}
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+:focus-visible { outline: 2.5px solid var(--primary); outline-offset: 2px; }
+
+.mesh { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.orb { position: absolute; width: 46vmax; height: 46vmax; border-radius: 50%; filter: blur(72px); opacity: 0.55; }
+.orb.a { background: var(--mesh-1); top: -18vmax; left: -14vmax; animation: drift-a 26s ease-in-out infinite alternate; }
+.orb.b { background: var(--mesh-2); top: 12vmax; right: -22vmax; animation: drift-b 32s ease-in-out infinite alternate; }
+.orb.c { background: var(--mesh-3); bottom: -24vmax; left: 18vmax; opacity: 0.4; animation: drift-a 38s ease-in-out infinite alternate-reverse; }
+@keyframes drift-a { to { transform: translate(6vmax, 4vmax) scale(1.08); } }
+@keyframes drift-b { to { transform: translate(-5vmax, 6vmax) scale(0.94); } }
+
+.wrap { position: relative; z-index: 1; max-width: 44rem; margin: 0 auto; padding-block: 20px 56px; display: grid; gap: 18px; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 10px; }
+.wordmark, .big {
+  background: linear-gradient(90deg, var(--primary), var(--gold)); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.wordmark { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.03em; }
+.tag {
+  font-size: 0.75rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted);
+  border: 1px solid var(--line); border-radius: 999px; padding: 3px 9px; background: var(--surface);
+}
+.safe {
+  display: inline-flex; align-items: center; gap: 6px; font-size: 0.78rem; font-weight: 600;
+  color: var(--primary); background: var(--accent); border-radius: 999px; padding: 5px 11px;
+}
+.safe svg { width: 14px; height: 14px; }
+
+.kicker { margin: 0; color: var(--muted); font-size: 0.9rem; font-weight: 600; }
+h1 {
+  margin: 2px 0 8px; font-size: clamp(1.85rem, 1.1rem + 3.2vw, 2.6rem); line-height: 1.08;
+  font-weight: 800; letter-spacing: -0.03em; text-wrap: balance;
+}
+.lede { margin: 0; color: var(--muted); max-width: 36em; }
+
+.card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 18px;
+  box-shadow: var(--shadow); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); min-width: 0;
+}
+.eyebrow { margin: 0 0 10px; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+.btn {
+  appearance: none; border: 0; border-radius: 12px; min-height: 44px; padding: 10px 18px;
+  font: inherit; font-weight: 700; cursor: pointer; color: var(--ink); background: transparent;
+}
+.btn.primary { background: linear-gradient(135deg, var(--primary), var(--primary-2)); color: var(--on-primary); }
+.btn.primary:hover { filter: brightness(1.07); }
+.btn.quiet { color: var(--primary); padding-inline: 12px; }
+.btn.quiet:hover { background: var(--accent); }
+textarea, input[type="text"], input[type="date"], select {
+  font: inherit; color: var(--ink); background: var(--surface-solid); border: 1px solid var(--line);
+  border-radius: 12px; padding: 10px 12px; min-height: 44px; max-width: 100%;
+}
+textarea { width: 100%; min-height: 92px; resize: vertical; }
+input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
+
+.example {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px;
+  border-radius: 14px; padding: 12px 14px; font-size: 0.92rem; color: var(--ink); background: var(--gold-soft);
+}
+.example p { margin: 0; flex: 1 1 16rem; min-width: 0; }
+
+.sum-head { display: flex; align-items: center; justify-content: space-between; gap: 6px 10px; flex-wrap: wrap; }
+.sum-head .label { margin: 0; color: var(--muted); font-weight: 600; }
+.pill { font-size: 0.8rem; font-weight: 700; color: var(--gold-ink); background: var(--gold-soft); border-radius: 999px; padding: 4px 11px; }
+.big {
+  margin: 6px 0 6px; font-size: clamp(2.6rem, 1.4rem + 7vw, 4.4rem); line-height: 1; font-weight: 800;
+  letter-spacing: -0.04em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere;
+}
+.big.text { font-size: clamp(1.7rem, 1.1rem + 3vw, 2.4rem); line-height: 1.1; letter-spacing: -0.03em; overflow-wrap: normal; }
+.big.tight { background-image: linear-gradient(90deg, var(--gold-ink), var(--amber)); }
+.big small { font-size: 0.32em; letter-spacing: 0; font-weight: 700; color: var(--muted); -webkit-text-fill-color: var(--muted); }
+.per { margin: 0; color: var(--muted); }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr)); gap: 8px; margin: 16px 0 0; }
+.stats div { background: var(--surface-solid); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; min-width: 0; }
+.stats dt { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.stats dd { margin: 2px 0 0; font-size: 1.05rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.3; }
+.spend { margin-top: 14px; display: grid; gap: 8px; justify-items: start; }
+.spend p { margin: 0; }
+.line { font-variant-numeric: tabular-nums; }
+.line.win { color: var(--primary); font-weight: 700; }
+.line.tight { color: var(--amber); font-weight: 700; }
+
+.field-group { display: grid; gap: 6px; margin-bottom: 18px; }
+.field-group > label { font-weight: 700; }
+.fields { display: flex; flex-wrap: wrap; gap: 8px; }
+.fields input { flex: 1 1 10rem; min-width: 0; font-size: 1.1rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.hint, .empty { margin: 0; color: var(--muted); font-size: 0.88rem; }
+.quick { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.quick .hint { flex-basis: 100%; }
+.section {
+  margin: 0 0 10px; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase;
+  color: var(--muted); display: flex; align-items: baseline; gap: 8px;
+}
+.count { letter-spacing: 0; font-variant-numeric: tabular-nums; color: var(--ink); }
+.list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.row { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface-solid); min-width: 0; }
+.row.moved { background: var(--accent); border-color: transparent; }
+.row-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+.row-top .b-name { width: 100%; min-width: 0; font-weight: 700; }
+.row-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.field { display: inline-flex; align-items: center; gap: 8px; font-size: 0.85rem; font-weight: 600; color: var(--muted); }
+.field input { width: 6.5rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.tick {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px 0 11px;
+  border-radius: 12px; border: 1px solid var(--line); background: var(--surface-solid); cursor: pointer; font-weight: 600; user-select: none;
+}
+.tick input { width: 18px; height: 18px; margin: 0; accent-color: var(--primary); }
+.tick:has(input:checked) { border-color: var(--primary); color: var(--primary); }
+.list.point .tick { border-color: var(--gold); box-shadow: 0 0 0 3px var(--gold-soft); }
+.note { margin: 0; font-size: 0.88rem; color: var(--muted); }
+.note.win { color: var(--primary); font-weight: 700; }
+.ghost {
+  appearance: none; background: transparent; border: 0; color: var(--muted); font: inherit; font-size: 0.9rem;
+  min-height: 44px; padding: 0 10px; border-radius: 12px; cursor: pointer;
+}
+.ghost:hover { color: var(--ink); background: var(--accent); }
+.add { margin-top: 16px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  appearance: none; border: 1px solid var(--line); background: var(--surface-solid); color: var(--ink);
+  border-radius: 999px; min-height: 44px; padding: 0 15px; font: inherit; font-weight: 600; cursor: pointer;
+}
+.chip:hover { border-color: var(--primary); color: var(--primary); }
+.chip[aria-pressed="true"] { border-color: var(--primary); color: var(--primary); background: var(--accent); }
+.undo, .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 12px; color: var(--muted); font-size: 0.9rem; }
+.promise {
+  display: flex; align-items: center; gap: 8px; margin: 18px 0 0; padding-top: 14px; border-top: 1px solid var(--line);
+  color: var(--ink); font-weight: 600; font-size: 0.92rem;
+}
+.promise svg { width: 16px; height: 16px; flex: none; color: var(--primary); }
+
+.invite h2 { margin: 0 0 6px; font-size: 1.3rem; letter-spacing: -0.02em; }
+.invite p { margin: 0; color: var(--muted); max-width: 38em; }
+.points { list-style: none; padding: 0; margin: 12px 0 14px; display: grid; gap: 8px; }
+.points li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 8px; align-items: start; }
+.points svg { width: 18px; height: 18px; color: var(--primary); margin-top: 2px; }
+.fine { margin-bottom: 10px !important; color: var(--ink) !important; font-weight: 600; }
+.copy-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 10px; }
+.copied { color: var(--primary); font-weight: 600; font-size: 0.9rem; }
+details.how summary { cursor: pointer; color: var(--ink); font-weight: 700; min-height: 44px; display: flex; align-items: center; }
+details.how ul { margin: 4px 0 4px; padding-left: 1.1rem; color: var(--muted); display: grid; gap: 6px; max-width: 40em; }
+footer { text-align: center; color: var(--muted); font-size: 0.85rem; padding-top: 4px; }
+footer b { color: var(--ink); }
+.confetti { position: fixed; inset: 0; pointer-events: none; z-index: 50; }
+@media (max-width: 480px) {
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stats.three .wide { grid-column: 1 / -1; }
+}
+@media (max-width: 420px) {
+  .card { padding: 15px; border-radius: 18px; }
+  .row { padding: 11px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .orb { animation: none; }
+}
+</style>
+</head>
+<body>
+<div class="mesh" aria-hidden="true"><div class="orb a"></div><div class="orb b"></div><div class="orb c"></div></div>
+<main class="wrap">
+  <header class="top">
+    <div class="brand"><span class="wordmark">Trim</span><span class="tag">Payday Gap</span></div>
+    <span class="safe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>Nothing is saved</span>
+  </header>
+
+  <section>
+    <p class="kicker">A free tool from Trim</p>
+    <h1>How much can you spend each day until payday?</h1>
+    <p class="lede">Paid early for Christmas? The wait for the next payday can feel long. Put in what’s in your account, your next payday and the bills still to go out, and get one calm number for each day.</p>
+  </section>
+
+  <div class="example" id="banner" hidden></div>
+  <section class="card summary" id="summary" aria-live="polite"></section>
+
+  <section class="card" aria-label="Your numbers">
+    <div class="field-group">
+      <label for="money">Money in your account now</label>
+      <div class="fields">
+        <input id="money" type="text" inputmode="decimal" autocomplete="off" maxlength="20" placeholder="For example, 820">
+        <label class="sr" for="currency">Currency</label>
+        <select id="currency">
+          <option value="GBP">GBP</option><option value="USD">USD</option><option value="EUR">EUR</option>
+          <option value="AUD">AUD</option><option value="PLN">PLN</option><option value="VND">VND</option>
+        </select>
+      </div>
+      <p class="hint" id="money-hint" hidden></p>
+    </div>
+    <div class="field-group">
+      <label for="payday">Your next payday</label>
+      <div class="fields"><input id="payday" type="date" autocomplete="off"></div>
+      <p class="hint" id="payday-hint" hidden></p>
+      <div class="quick" id="quick"></div>
+    </div>
+    <h2 class="section" id="bills-title">Bills still to go out before payday <span class="count" id="count">0</span></h2>
+    <ul class="list" id="list" aria-labelledby="bills-title"></ul>
+    <p class="empty" id="empty" hidden>No bills yet. Tap one below to add it, or leave this empty if they’ve all gone out.</p>
+    <div class="add">
+      <p class="eyebrow">Add a bill</p>
+      <div class="chips">
+        <button class="chip" type="button" data-act="bill-chip" data-name="Rent">Rent</button>
+        <button class="chip" type="button" data-act="bill-chip" data-name="Council tax">Council tax</button>
+        <button class="chip" type="button" data-act="bill-chip" data-name="Energy">Energy</button>
+        <button class="chip" type="button" data-act="bill-chip" data-name="Phone">Phone</button>
+        <button class="chip" type="button" data-act="bill-chip" data-name="Broadband">Broadband</button>
+        <button class="chip" type="button" data-act="bill-chip" data-name="Card payment">Card payment</button>
+        <button class="chip" type="button" data-act="bill-chip" data-name="Subscriptions">Subscriptions</button>
+        <button class="chip" type="button" data-act="bill-chip" data-name="Travel">Travel</button>
+        <button class="chip" type="button" data-act="bill-chip" data-name="">Something else</button>
+      </div>
+    </div>
+    <div class="undo" id="undo" aria-live="polite" hidden></div>
+    <div class="tools" id="tools" hidden></div>
+    <p class="promise"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg><span>Everything stays in this tab. Nothing is sent or saved.</span></p>
+  </section>
+
+  <section class="card invite" aria-labelledby="invite-title">
+    <h2 id="invite-title">Get this number every day</h2>
+    <p>Trim is a budget app built to feel encouraging, with streaks and levels instead of a telling-off. Log a purchase in three taps.</p>
+    <ul class="points">
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg><span>Trim’s pace line gives you this number every day, from your budget and what you’ve spent so far: “That’s £40/day for the 24 days left.”</span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg><span>A month-end projection shows where your spending is heading, so a long month doesn’t creep up on you.</span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg><span>“Can I afford this?” checks a purchase against your budget before you buy.</span></li>
+    </ul>
+    <p class="fine">Trim is invite-only for now. Copy this message and send it to the person who shared this page with you.</p>
+    <label class="sr" for="invite-msg">Message asking for an invite</label>
+    <textarea id="invite-msg" class="msg"></textarea>
+    <div class="copy-row">
+      <button class="btn primary" type="button" data-act="copy">Copy message</button>
+      <span class="copied" id="copy-status" aria-live="polite"></span>
+    </div>
+  </section>
+
+  <details class="card how">
+    <summary>How it works</summary>
+    <ul>
+      <li>Everything stays in this tab. Nothing is sent or saved, so close the tab and your numbers are gone.</li>
+      <li>Bills come off first. What’s left is shared evenly over the days left and rounded down to the penny, so the daily figure never adds up to more than you have.</li>
+      <li>Days left counts today but not payday itself, because the new money arrives on payday.</li>
+      <li>“A week” is the daily figure × 7. It shows only while at least a week is left.</li>
+      <li>Tick “Move to after payday” on a bill the company has agreed to take later, to see what that frees up.</li>
+      <li>Overdrawn? Put a minus in front of the amount, like -50.</li>
+      <li>The quick dates are the last working day of each month. They skip weekends and the late May and August bank holidays, but not Easter, so check your payslip.</li>
+      <li>Today’s date comes from this device.</li>
+    </ul>
+  </details>
+
+  <footer><b>Trim</b> · Trim your spending. Grow your savings.</footer>
+</main>
+<script id="gap-core">
+// The Payday Gap Planner's logic: money in whole pennies, days counted on the viewer's own calendar.
+// Pure functions only (no page access), so the tests in tests/ run this exact block.
+var GapCore = (function () {
+  'use strict';
+
+  var DAY_MS = 86400000;
+  var MAX_PENNIES = 1e12; // 10,000,000,000 in any currency: a bound that keeps every sum exact
+  var CURRENCIES = ['GBP', 'USD', 'EUR', 'AUD', 'PLN', 'VND'];
+  var LOCALE = { GBP: 'en-GB', USD: 'en-US', EUR: 'en-IE', AUD: 'en-AU', PLN: 'pl-PL', VND: 'vi-VN' };
+  var STEP = { VND: 100 }; // currencies shown without pence: the daily figure rounds down to a whole unit
+  var LIMITS = { name: 60, amount: 20, bills: 50 };
+  var WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var TIGHT = 'Bills take everything until payday. Want to see what moving one would free up?';
+  var INVITE = 'Hi, I tried the Trim payday gap planner. Could I have an invite to Trim?';
+
+  // ---------- days: whole days since 1 Jan 1970, so a time zone or clock change can't move one ----------
+  function dayOf(y, m, d) { return Date.UTC(y, m - 1, d) / DAY_MS; }
+  function partsOf(day) {
+    var t = new Date(day * DAY_MS);
+    return { y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate(), wd: t.getUTCDay() };
+  }
+  // Today on this device's own calendar (a calendar day belongs to the user, not to UTC).
+  function localDay(date) {
+    var now = date || new Date();
+    return dayOf(now.getFullYear(), now.getMonth() + 1, now.getDate());
+  }
+  function realDay(y, m, d) {
+    if (y < 1900 || y > 2200 || m < 1 || m > 12 || d < 1 || d > 31) return null;
+    var day = dayOf(y, m, d), q = partsOf(day);
+    return q.y === y && q.m === m && q.d === d ? day : null; // 30 Feb rolls into March, so it is refused
+  }
+  // The date box gives "2027-01-29"; a typed UK date "29/01/2027" works too (day first).
+  function parseDay(text) {
+    if (text == null) return null;
+    var s = String(text).trim(), m;
+    if ((m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(s))) return realDay(+m[1], +m[2], +m[3]);
+    if ((m = /^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})$/.exec(s))) return realDay(+m[3], +m[2], +m[1]);
+    return null;
+  }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function isoOf(day) { var q = partsOf(day); return q.y + '-' + pad(q.m) + '-' + pad(q.d); }
+  // "Thu 31 Dec", with the year added when it isn't this year: "Fri 29 Jan 2027".
+  function formatDay(day, today) {
+    var q = partsOf(day), s = WEEKDAYS[q.wd] + ' ' + q.d + ' ' + MONTHS[q.m - 1];
+    return today != null && partsOf(today).y === q.y ? s : s + ' ' + q.y;
+  }
+  // The last weekday of a month, stepping back over England and Wales' late May and August bank holidays.
+  function lastWorkingDay(y, m) {
+    var day = dayOf(y, m + 1, 0), wd = partsOf(day).wd;
+    if (wd === 0) day -= 2; else if (wd === 6) day -= 1;
+    if ((m === 5 || m === 8) && partsOf(day).wd === 1) day -= 3; // the last Monday is the bank holiday
+    return day;
+  }
+  // The next two "last working day" paydays after today, for the quick date buttons.
+  function paydayChoices(today) {
+    var q = partsOf(today), y = q.y, m = q.m, out = [];
+    while (out.length < 2) {
+      var d = lastWorkingDay(y, m);
+      if (d > today) out.push(d);
+      if (++m > 12) { m = 1; y++; }
+    }
+    return out;
+  }
+
+  // ---------- money ----------
+  var SYMBOLS = /A\$|US\$|[£$€₫đ]|zł|PLN|GBP|USD|EUR|AUD|VND/gi;
+  // A typed amount as whole pennies, or null. "25,50" is 25.50 (a decimal comma), "1,234" is 1234.
+  function parseAmount(text) {
+    if (text == null) return null;
+    var s = String(text).replace(SYMBOLS, '').replace(/[\s\u00A0\u202F']/g, '');
+    if (!/^\d[\d.,]*$/.test(s)) return null;
+    var whole = s, frac = '';
+    var dot = s.lastIndexOf('.'), comma = s.lastIndexOf(',');
+    if (dot >= 0 && comma >= 0) {
+      // Both marks: the last one is the decimal point and the other one groups thousands.
+      var mark = dot > comma ? '.' : ',', group = mark === '.' ? ',' : '.';
+      var at = s.lastIndexOf(mark);
+      whole = s.slice(0, at); frac = s.slice(at + 1);
+      if (!new RegExp('^\\d{1,3}(\\' + group + '\\d{3})+$').test(whole)) return null;
+      whole = whole.split(group).join('');
+    } else if (dot >= 0 || comma >= 0) {
+      var parts = s.split(dot >= 0 ? '.' : ',');
+      if (parts.length > 2) {
+        if (!/^\d{1,3}$/.test(parts[0])) return null;
+        for (var i = 1; i < parts.length; i++) if (!/^\d{3}$/.test(parts[i])) return null;
+        whole = parts.join('');
+      } else if (/^[1-9]\d{0,2}$/.test(parts[0]) && /^\d{3}$/.test(parts[1])) {
+        whole = parts[0] + parts[1]; // 1,234 is a thousand and more, not one and a bit
+      } else {
+        whole = parts[0]; frac = parts[1];
+      }
+    }
+    if (!/^\d+$/.test(whole) || !/^\d{0,2}$/.test(frac)) return null;
+    var pennies = Number(whole) * 100 + Number((frac + '00').slice(0, 2));
+    return pennies <= MAX_PENNIES ? pennies : null;
+  }
+  // The account balance may be overdrawn: a leading minus (or the unicode minus a phone types) is allowed.
+  function parseBalance(text) {
+    if (text == null) return null;
+    var s = String(text).trim(), negative = /^[-−–]/.test(s);
+    var pennies = parseAmount(negative ? s.slice(1).trim() : s);
+    if (pennies == null) return null;
+    return negative && pennies !== 0 ? -pennies : pennies;
+  }
+  // "£75" for whole amounts, "£93.34" otherwise, each currency in its own locale.
+  function formatMoney(pennies, currency) {
+    var units = pennies / 100, whole = pennies % 100 === 0;
+    try {
+      var loc = LOCALE[currency] || 'en-GB';
+      var f = new Intl.NumberFormat(loc, { style: 'currency', currency: currency });
+      if (!whole && f.resolvedOptions().maximumFractionDigits > 0) return f.format(units);
+      return new Intl.NumberFormat(loc, { style: 'currency', currency: currency, minimumFractionDigits: 0, maximumFractionDigits: 0 })
+        .format(Math.round(units));
+    } catch (e) {
+      return whole ? String(Math.round(units)) : units.toFixed(2);
+    }
+  }
+
+  // ---------- the figures: every number the page shows has its one definition here ----------
+  // list: { currency, money, payday, bills: [{ name, amount, moved }] }, money in pennies, payday a day number.
+  function summarize(list, today) {
+    list = list || {};
+    var currency = CURRENCIES.indexOf(list.currency) >= 0 ? list.currency : 'GBP';
+    var s = {
+      currency: currency, phase: 'missing', daysLeft: 0, payday: typeof list.payday === 'number' ? list.payday : null,
+      money: typeof list.money === 'number' ? list.money : null, billsTotal: 0, billsCount: 0, unpriced: 0,
+      movedTotal: 0, movedCount: 0, movedName: '', spare: null, short: null, perDay: null, perWeek: null,
+    };
+    (list.bills || []).forEach(function (b) {
+      if (!b) return;
+      var amount = typeof b.amount === 'number' ? b.amount : null;
+      if (amount == null) { if (!b.moved) s.unpriced++; return; }
+      if (b.moved) { s.movedTotal += amount; s.movedCount++; s.movedName = String(b.name || '').trim(); }
+      else { s.billsTotal += amount; s.billsCount++; }
+    });
+    if (s.money == null || s.payday == null) return s;
+    if (s.payday < today) { s.phase = 'past'; return s; }
+    if (s.payday === today) { s.phase = 'today'; return s; }
+    s.phase = 'gap';
+    s.daysLeft = s.payday - today; // today counts; payday doesn't, because the new money arrives that day
+    s.spare = s.money - s.billsTotal;
+    s.short = s.spare <= 0 ? Math.abs(s.spare) : null; // abs, not minus: -0 would print as "-£0"
+    // Rounded DOWN (to the penny, or to a whole unit in VND), so the days never add up to more than there is.
+    var step = STEP[currency] || 1;
+    s.perDay = s.spare > 0 ? Math.floor(s.spare / (s.daysLeft * step)) * step : 0;
+    s.perWeek = s.daysLeft >= 7 ? s.perDay * 7 : null;
+    return s;
+  }
+
+  // ---------- the words: warm coach, never accountant; celebrate wins, fail quietly ----------
+  function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
+  function words(s, currency, today) {
+    var m = function (n) { return formatMoney(n, currency); };
+    var w = {
+      pill: '', label: 'Until payday', big: '', kind: 'text', unit: '', sub: '', week: '', weekLabel: 'A week',
+      days: '', daysLabel: 'Days left', payday: '', sum: '', moved: '', mood: 'none',
+    };
+    if (s.phase === 'missing') {
+      w.big = 'Add your numbers';
+      w.sub = 'Put in the money in your account now and your next payday.';
+      return w;
+    }
+    if (s.phase === 'past') {
+      w.pill = 'Payday has passed'; w.label = 'Your payday'; w.big = 'That date has passed';
+      w.sub = 'Pick your next payday to see what you can spend each day.';
+      return w;
+    }
+    if (s.phase === 'today') {
+      w.pill = 'Payday today'; w.label = 'Your payday'; w.big = 'Payday is today 🎉'; w.mood = 'good';
+      w.sub = 'The gap ends today. Pick your next payday to plan the one after.';
+      return w;
+    }
+    var unpriced = s.unpriced ? ' ' + plural(s.unpriced, 'bill still needs', 'bills still need') + ' an amount.' : '';
+    var over = plural(s.daysLeft, 'day', 'days');
+    w.pill = plural(s.daysLeft, 'day', 'days') + ' to payday';
+    w.label = 'You can spend'; w.kind = 'figure'; w.big = m(s.perDay); w.unit = 'a day';
+    w.week = s.perWeek != null ? m(s.perWeek) : '';
+    w.days = String(s.daysLeft); w.daysLabel = s.daysLeft === 1 ? 'Day left' : 'Days left';
+    w.payday = formatDay(s.payday, today);
+    if (s.movedCount) {
+      w.moved = 'Moving ' + (s.movedCount > 1 ? s.movedCount + ' bills' : s.movedName || 'a bill') +
+        ' to after payday frees ' + m(s.movedTotal) + ' 🎉';
+    }
+    if (s.spare > 0) {
+      w.sum = (s.billsCount ? m(s.money) + ' now, minus ' + m(s.billsTotal) + ' of bills, leaves ' + m(s.spare)
+        : m(s.money)) + ' to spread over ' + over + '.' + unpriced;
+      if (s.perDay > 0) {
+        w.mood = 'good';
+        w.sub = s.daysLeft === 1 ? 'today, the last day before payday' : 'each day until payday' + (s.billsCount ? ', with your bills paid' : '');
+      } else {
+        w.mood = 'tight';
+        w.sub = 'That’s less than ' + m(STEP[currency] || 1) + ' a day until payday.';
+      }
+      return w;
+    }
+    w.mood = 'tight';
+    w.label = 'Until payday'; // never "You can spend £0": Trim never says "you can't afford it"
+    if (s.billsCount) {
+      w.sub = TIGHT;
+      w.sum = (s.short > 0 ? 'Your bills come to ' + m(s.short) + ' more than what’s in your account.'
+        : 'Your bills use everything in your account.') + unpriced;
+    } else {
+      w.sub = 'Nothing spare to spread until payday this time.';
+      w.sum = (s.money < 0 ? 'Your account is ' + m(-s.money) + ' overdrawn.' : 'Your account is at ' + m(0) + '.') + unpriced;
+    }
+    return w;
+  }
+
+  // ---------- the page's text boxes, exactly as typed ----------
+  // raw: { currency, money: '820', payday: '2027-01-29', bills: [{ id, name, amount: '18,50', moved }] }
+  // The figures in pennies, for summarize. The only place the page parses what was typed.
+  function fromRaw(raw) {
+    return {
+      currency: raw.currency,
+      money: parseBalance(raw.money),
+      payday: parseDay(raw.payday),
+      bills: (raw.bills || []).map(function (b) { return { name: b.name, amount: parseAmount(b.amount), moved: !!b.moved }; }),
+    };
+  }
+  // The made-up example the page opens on, with payday 5 weeks from today. None of it is anyone's real account.
+  function sampleRaw(today) {
+    var bills = [['Council tax', '145'], ['Energy', '72'], ['Phone', '18'], ['Broadband', '30'], ['Gym', '24.99']];
+    return {
+      currency: 'GBP', money: '1180', payday: isoOf(today + 35),
+      bills: bills.map(function (b, i) { return { id: 'b' + (i + 1), name: b[0], amount: b[1], moved: false }; }),
+    };
+  }
+
+  return {
+    dayOf: dayOf, localDay: localDay, parseDay: parseDay, isoOf: isoOf, formatDay: formatDay,
+    lastWorkingDay: lastWorkingDay, paydayChoices: paydayChoices, parseAmount: parseAmount, parseBalance: parseBalance,
+    formatMoney: formatMoney, summarize: summarize, words: words, fromRaw: fromRaw, sampleRaw: sampleRaw,
+    CURRENCIES: CURRENCIES, LIMITS: LIMITS, INVITE: INVITE,
+  };
+})();
+</script>
+<script>
+// The page: draws what GapCore works out. Nothing is stored or sent: the numbers live in this tab only.
+// Every typed text is escaped before it goes into the page.
+(function () {
+  'use strict';
+  var G = window.GapCore;
+  var reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var el = function (id) { return document.getElementById(id); };
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function today() { return G.localDay(new Date()); }
+  function clone(raw) { return JSON.parse(JSON.stringify(raw)); }
+
+  var state = { mode: 'example', mine: null, example: G.sampleRaw(today()), seq: 0, undo: null, inviteEdited: false };
+  function raw() { return state.mode === 'mine' ? state.mine : state.example; }
+  function summary() { return G.summarize(G.fromRaw(raw()), today()); }
+  function freshRaw() { return { currency: raw().currency, money: '', payday: '', bills: [] }; }
+  function findBill(id) {
+    var bills = raw().bills;
+    for (var i = 0; i < bills.length; i++) if (bills[i].id === id) return bills[i];
+    return null;
+  }
+  function byKey(key) { return document.querySelector('[data-key="' + (window.CSS && CSS.escape ? CSS.escape(key) : key) + '"]'); }
+  function focusKey(key) {
+    var n = byKey(key);
+    if (!n) return;
+    n.focus({ preventScroll: true });
+    n.scrollIntoView({ block: 'center', behavior: reduceMotion ? 'auto' : 'smooth' });
+  }
+  function attrs(act, id) { return ' data-act="' + act + '" data-id="' + esc(id) + '" data-key="' + act + ':' + esc(id) + '"'; }
+
+  // ---------- drawing ----------
+  function renderBanner() {
+    var b = el('banner');
+    b.hidden = state.mode !== 'example';
+    b.innerHTML = b.hidden ? '' : '<p><b>This is a made-up example.</b> None of these figures are yours. Try ticking “Move to after payday” on a bill, then put in your own numbers.</p>' +
+      '<button class="btn primary" type="button" data-act="' + (state.mine ? 'back-mine' : 'start-mine') + '">' +
+      (state.mine ? 'Back to my numbers' : 'Use my own numbers') + '</button>';
+  }
+  function renderSummary() {
+    var s = summary(), w = G.words(s, raw().currency, today());
+    var html = '<div class="sum-head"><p class="label">' + esc(w.label) + '</p>' + (w.pill ? '<span class="pill">' + esc(w.pill) + '</span>' : '') + '</div>' +
+      '<p class="big' + (w.kind === 'text' ? ' text' : '') + (w.mood === 'tight' ? ' tight' : '') + '">' + esc(w.big) +
+      (w.unit ? '<small> ' + esc(w.unit) + '</small>' : '') + '</p>' + (w.sub ? '<p class="per">' + esc(w.sub) + '</p>' : '');
+    if (s.phase === 'gap') {
+      html += '<dl class="stats' + (w.week ? ' three' : '') + '">' +
+        (w.week ? '<div><dt>' + esc(w.weekLabel) + '</dt><dd>' + esc(w.week) + '</dd></div>' : '') +
+        '<div><dt>' + esc(w.daysLabel) + '</dt><dd>' + esc(w.days) + '</dd></div>' +
+        '<div class="wide"><dt>Payday</dt><dd>' + esc(w.payday) + '</dd></div></dl>';
+    }
+    var lines = '';
+    if (w.sum) lines += '<p class="line' + (w.mood === 'tight' ? ' tight' : '') + '">' + esc(w.sum) + '</p>';
+    if (w.moved) lines += '<p class="line win">' + esc(w.moved) + '</p>';
+    if (w.mood === 'tight' && s.billsCount) lines += '<button class="btn quiet" type="button" data-act="show-me">Show me the bills</button>';
+    if (lines) html += '<div class="spend">' + lines + '</div>';
+    el('summary').innerHTML = html;
+    return s;
+  }
+  function hint(id, text) { var h = el(id); h.textContent = text; h.hidden = !text; }
+  function renderInputs() {
+    var r = raw();
+    if (el('money').value !== r.money) el('money').value = r.money;
+    if (el('payday').value !== r.payday) el('payday').value = r.payday;
+    el('currency').value = r.currency;
+    renderHints();
+    renderQuick();
+  }
+  function renderHints() {
+    var r = raw();
+    hint('money-hint', r.money.trim() && G.parseBalance(r.money) == null ? 'Type the amount as a number, like 820 or 820.50.' : '');
+    var payday = G.parseDay(r.payday);
+    hint('payday-hint', !r.payday.trim() ? '' : payday == null ? 'Pick a date, like 29/01/2027.' : 'That’s ' + G.formatDay(payday, today()) + '.');
+  }
+  function renderQuick() {
+    var chosen = G.parseDay(raw().payday);
+    el('quick').innerHTML = '<p class="hint">Paid on the last working day of the month? Tap your payday:</p>' +
+      G.paydayChoices(today()).map(function (d) {
+        return '<button class="chip" type="button" data-act="payday-chip" data-day="' + G.isoOf(d) + '" aria-pressed="' + (d === chosen) + '">' +
+          esc(G.formatDay(d, today())) + '</button>';
+      }).join('');
+  }
+  function noteFor(x) {
+    if (x.amount.trim() && G.parseAmount(x.amount) == null) return 'Type the amount as a number, like 18 or 18.50.';
+    if (x.moved) return 'Left out until after payday.';
+    return '';
+  }
+  function renderNote(x) {
+    var n = el('note-' + x.id);
+    if (!n) return;
+    n.textContent = noteFor(x);
+    n.hidden = !n.textContent;
+  }
+  function rowHTML(x) {
+    var what = x.name || 'this bill';
+    return '<li class="row' + (x.moved ? ' moved' : '') + '"><div class="row-top">' +
+      '<input class="b-name" type="text" maxlength="' + G.LIMITS.name + '" value="' + esc(x.name) + '" placeholder="What’s the bill?" aria-label="Bill name"' + attrs('name', x.id) + '>' +
+      '<label class="field">Amount<input type="text" inputmode="decimal" autocomplete="off" maxlength="' + G.LIMITS.amount + '" value="' + esc(x.amount) +
+      '" placeholder="0" aria-label="' + esc('Amount for ' + what) + '"' + attrs('amount', x.id) + '></label></div>' +
+      '<div class="row-actions"><label class="tick"><input type="checkbox"' + attrs('moved', x.id) + (x.moved ? ' checked' : '') + '><span>Move to after payday</span></label>' +
+      '<button class="ghost" type="button"' + attrs('remove', x.id) + ' aria-label="' + esc('Remove ' + what) + '">Remove</button></div>' +
+      '<p class="note" id="note-' + esc(x.id) + '" hidden></p></li>';
+  }
+  function renderBills() {
+    var bills = raw().bills;
+    el('count').textContent = String(bills.length);
+    el('list').innerHTML = bills.map(rowHTML).join('');
+    el('list').hidden = !bills.length;
+    el('empty').hidden = !!bills.length;
+    bills.forEach(renderNote);
+  }
+  function renderUndo() {
+    var u = el('undo');
+    u.hidden = !state.undo;
+    u.innerHTML = state.undo ? '<span>' + esc(state.undo.text) + '</span><button class="btn quiet" type="button" data-act="undo">Undo</button>' : '';
+  }
+  function renderTools() {
+    var t = el('tools');
+    t.hidden = state.mode !== 'mine';
+    t.innerHTML = t.hidden ? '' : '<span>Nothing here is saved, so keep this tab open while you use it.</span>' +
+      '<button class="btn quiet" type="button" data-act="show-example">Show the example</button>' +
+      '<button class="btn quiet" type="button" data-act="clear">Clear my numbers</button>';
+  }
+  function renderInvite() { if (!state.inviteEdited) el('invite-msg').value = G.INVITE; }
+  function render() {
+    var active = document.activeElement;
+    var key = active && active.getAttribute ? active.getAttribute('data-key') : null;
+    renderBanner(); renderSummary(); renderInputs(); renderBills(); renderUndo(); renderTools(); renderInvite();
+    var again = key ? byKey(key) : null;
+    if (again) again.focus({ preventScroll: true });
+  }
+
+  // ---------- actions ----------
+  function keepUndo(text) { state.undo = { mine: clone(state.mine), text: text }; }
+  function addBill(name) {
+    var bills = raw().bills;
+    if (bills.length >= G.LIMITS.bills) return;
+    var x = { id: 'n' + (++state.seq), name: name || '', amount: '', moved: false };
+    bills.push(x);
+    render();
+    focusKey((name ? 'amount:' : 'name:') + x.id);
+  }
+  function copyInvite() {
+    var box = el('invite-msg'), out = el('copy-status');
+    var fallback = function () { box.focus(); box.select(); out.textContent = 'Copying was blocked here. The message is selected, so copy it from the box.'; };
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(box.value).then(function () {
+          out.textContent = 'Copied. Paste it into a message to the person who shared this page.';
+        }, fallback);
+      } else fallback();
+    } catch (e) { fallback(); }
+  }
+
+  // A burst of confetti when moving a bill frees money up (a bigger one when it brings the day back above zero).
+  // Skipped for people who prefer reduced motion.
+  function burst(from, count) {
+    if (reduceMotion) return;
+    var box = from || el('summary').getBoundingClientRect();
+    var w = window.innerWidth, h = window.innerHeight, dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var cv = document.createElement('canvas');
+    cv.className = 'confetti'; cv.width = w * dpr; cv.height = h * dpr; cv.style.width = w + 'px'; cv.style.height = h + 'px';
+    document.body.appendChild(cv);
+    var ctx = cv.getContext('2d');
+    ctx.scale(dpr, dpr);
+    var css = getComputedStyle(document.documentElement);
+    var colors = ['--primary', '--gold', '--mesh-2', '--gold-ink'].map(function (v) { return css.getPropertyValue(v).trim(); });
+    var bits = [];
+    for (var i = 0; i < count; i++) {
+      bits.push({ x: box.left + box.width / 2, y: box.top + Math.min(box.height / 2, 40), vx: (Math.random() - 0.5) * 9,
+        vy: -3 - Math.random() * 8, s: 5 + Math.random() * 5, r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.3, c: colors[i % colors.length] });
+    }
+    var t0 = performance.now();
+    requestAnimationFrame(function frame(now) {
+      var t = now - t0;
+      ctx.clearRect(0, 0, w, h);
+      bits.forEach(function (b) {
+        b.vy += 0.3; b.x += b.vx; b.y += b.vy; b.r += b.vr;
+        ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.r); ctx.globalAlpha = Math.max(0, 1 - t / 1200);
+        ctx.fillStyle = b.c; ctx.fillRect(-b.s / 2, -b.s / 4, b.s, b.s / 2); ctx.restore();
+      });
+      if (t < 1200) requestAnimationFrame(frame); else cv.remove();
+    });
+  }
+
+  // ---------- events ----------
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-act]');
+    if (!b || b.tagName === 'INPUT' || b.tagName === 'SELECT') return;
+    var act = b.getAttribute('data-act'), id = b.getAttribute('data-id');
+    if (act === 'start-mine') {
+      state.mine = freshRaw(); state.mode = 'mine'; state.undo = null;
+      render(); el('money').focus();
+    } else if (act === 'back-mine') { state.mode = 'mine'; render(); }
+    else if (act === 'show-example') {
+      state.example = G.sampleRaw(today()); state.mode = 'example';
+      render(); el('banner').scrollIntoView({ block: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' });
+    } else if (act === 'bill-chip') addBill(b.getAttribute('data-name'));
+    else if (act === 'payday-chip') { raw().payday = b.getAttribute('data-day'); render(); }
+    else if (act === 'remove') {
+      var x = findBill(id);
+      if (!x) return;
+      if (state.mode === 'mine') keepUndo(x.name ? 'Removed ' + x.name + '.' : 'Removed a blank bill.');
+      raw().bills = raw().bills.filter(function (y) { return y.id !== id; });
+      render();
+    } else if (act === 'clear') { keepUndo('Your numbers are cleared.'); state.mine = freshRaw(); render(); }
+    else if (act === 'undo' && state.undo) { state.mine = state.undo.mine; state.mode = 'mine'; state.undo = null; render(); }
+    else if (act === 'show-me') {
+      var list = el('list'), first = list.querySelector('[data-act="moved"]');
+      list.classList.add('point');
+      setTimeout(function () { list.classList.remove('point'); }, 2400);
+      if (first) { first.focus({ preventScroll: true }); first.scrollIntoView({ block: 'center', behavior: reduceMotion ? 'auto' : 'smooth' }); }
+    } else if (act === 'copy') copyInvite();
+  });
+  document.addEventListener('change', function (e) {
+    var t = e.target, act = t.getAttribute('data-act'), id = t.getAttribute('data-id');
+    if (t.id === 'currency') { raw().currency = t.value; render(); }
+    else if (t.id === 'payday') { raw().payday = t.value; renderSummary(); renderHints(); renderQuick(); }
+    else if (act === 'moved') {
+      var x = findBill(id);
+      if (!x) return;
+      var before = summary();
+      x.moved = t.checked;
+      var from = t.closest('.tick').getBoundingClientRect();
+      render();
+      var after = summary();
+      if (x.moved && G.parseAmount(x.amount) > 0) burst(from, before.perDay === 0 && after.perDay > 0 ? 140 : 50);
+    }
+  });
+  document.addEventListener('input', function (e) {
+    var t = e.target, act = t.getAttribute('data-act'), id = t.getAttribute('data-id');
+    if (t.id === 'invite-msg') { state.inviteEdited = true; return; }
+    if (t.id === 'money') { raw().money = t.value; renderSummary(); renderHints(); return; }
+    if (t.id === 'payday') { raw().payday = t.value; renderSummary(); renderHints(); renderQuick(); return; }
+    var x = id ? findBill(id) : null;
+    if (!x || (act !== 'name' && act !== 'amount')) return;
+    x[act] = t.value;
+    renderSummary(); renderNote(x);
+  });
+  // A tab left open overnight moves on to the new day when it comes back into view.
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { renderSummary(); renderQuick(); } });
+
+  render();
+})();
+</script>
+</body>
+</html>

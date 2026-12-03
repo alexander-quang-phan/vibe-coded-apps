@@ -1410,6 +1410,20 @@ FEATURES.md → Public tools, and SECURITY.md → the second `innerHTML` excepti
     - Ticking an example gift works and saves nothing.
   - **Rollback:** promote client `trim-budget-6mo6rcsra…`.
 
+## Phase 21 — public Payday Gap Planner page (lead magnet) — 2026-12-03
+
+**What Alex asked:**
+1. Idea 1 from the 2 Dec lead-magnet audit, built and published as a private artifact on 2 Dec.
+2. Then, 3 Dec: "Yes, host it".
+
+It was built and tested outside this repo (28 tests, written first). This repo carries only the generated page. See
+FEATURES.md → Public tools, and SECURITY.md → the third `innerHTML` exception.
+
+- [x] **21.1** Added `client/public/payday-gap/index.html`: static, no login, no network, no storage.
+  - `npm run build` passes, and the page lands in `dist/payday-gap/` unchanged (46,470 bytes).
+  - No server change and no migration, so only the client deploys.
+- [ ] **21.2** Deploy the client, then check `/payday-gap/` live at desktop and phone width with a clean console.
+
 ## Deferred further (flagged in FEATURES.md, don't start without explicit ask)
 
 **Deferred during Phase 6 plan review (2026-05-08):**

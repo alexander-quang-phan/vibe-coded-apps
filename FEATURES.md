@@ -310,6 +310,29 @@ labelled as one.
   `lead-magnets/christmas-gift-planner/` folder. Rebuild with its `tools/build-hosted.mjs`; never edit the copy here by
   hand.
 
+### Payday Gap Planner: `/payday-gap/` (3 Dec 2026)
+
+A free page for the long wait after an early December payday. Someone puts in the money in their account now, their
+next payday and the bills still to go out before it. It shows one figure, what they can spend each day until payday,
+plus a week's worth, the days left and the payday date, using the device's own date. It opens on a made-up example dated
+from today, clearly labelled as one.
+
+- **Where it lives:** static HTML in `client/public/payday-gap/index.html`, outside React and outside login. It's
+  served the same way as the Leak Finder.
+- **Runs entirely in the browser:** no API calls, no Supabase and no storage of any kind. The page says so:
+  "Everything stays in this tab. Nothing is sent or saved."
+- **The daily figure:** the money minus the bills, divided by the days left, rounded **down** to the penny so it never
+  promises more than there is.
+  - Days left counts today but not payday, like the pace line.
+  - The weekly figure is the daily one × 7, shown only with 7 or more days left.
+- **When the bills take everything:** a calm "Until payday £0 a day" in soft amber, never red. It offers to show the
+  bills, and each bill has a "Move to after payday" tick that shows what moving it would free up.
+- **Points to the pace line:** the invite card explains that Trim's pace line gives this number every day.
+- **Ends with an invite request:** the same copyable message as the other two pages. It never links to signup.
+- **The copy here is generated:** the source and its 28 tests live outside this repo, in Alex's
+  `lead-magnets/payday-gap-planner/` folder. Rebuild with its `tools/build-hosted.mjs`; never edit the copy here by
+  hand.
+
 ## Product features deferred (explicitly)
 
 These were in the original vision but intentionally punted past MVP:
