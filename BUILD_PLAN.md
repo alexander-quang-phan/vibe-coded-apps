@@ -1435,6 +1435,29 @@ FEATURES.md → Public tools, and SECURITY.md → the third `innerHTML` exceptio
       localStorage, sessionStorage or cookies.
   - **Rollback:** promote client `trim-budget-gn6bldvl2…`.
 
+## Phase 22 — VND as an expense currency, with a backup rate source — BUILT 2026-12-07, NOT DEPLOYED
+
+**What Alex asked (7 Dec):** "Add VND to list of currencies for expenses. I will be in Vietnam and I will be
+spending in VND so I need the conversion from VND to GBP." The ECB feed has no dong rate, so he chose a backup
+source (ExchangeRate-API's free feed) over typing the rate each time.
+
+- [x] **22.1** `VND` added to `QUOTABLE_CURRENCIES` (server and client) and a new `BACKUP_ONLY_CURRENCIES = ['VND']`
+  in both, drift-checked by `test/fx.test.js`.
+- [x] **22.2** `GET /api/fx`: a pair involving a backup-only currency skips the ECB and reads
+  `open.er-api.com/v6/latest/USD` (one fetch a day, 4s timeout, same `rate: null` contract on any failure).
+  `crossRateFromUsdTable` in `lib/fx.js` takes the USD cross to 6 significant figures (tested).
+- [x] **22.3** The conversion box shows "Rates By Exchange Rate API" for those pairs (required by its terms).
+- [x] **22.4** Mirrored in `scripts/devMock.js` (`VND->GBP` 0.0000295557). The trips test that pinned "a VND city
+  is refused" now pins CLP instead, and that a GBP user may set a VND city.
+- **Checked:** 1,206 server tests pass; client builds; the real route against the live feeds gave VND→GBP
+  0.0000295557 and EUR→GBP still from the ECB. Clicked through the real app (login swapped out): Quick Add → VND,
+  rate filled itself, 2,000,000₫ logged as £59.11, shown on Transactions as "2.000.000 ₫ −£59.11", Edit and Save
+  fine, phone width fine, no console errors.
+- **Known, accepted:** `fx_rate` is `numeric(18,8)`, so a dong rate is stored as 0.00002956 (4 significant
+  figures). The stored £ amount is computed from the full rate first, so totals are right; only the "at …" audit
+  line can differ from the amount by about a penny on a very large figure.
+- [ ] **22.5** Deploy: API first (the client's VND option needs the route), then client. No migration.
+
 ## Deferred further (flagged in FEATURES.md, don't start without explicit ask)
 
 **Deferred during Phase 6 plan review (2026-05-08):**

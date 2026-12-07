@@ -1310,9 +1310,9 @@ app.get('/api/analytics', (req, res) => {
 
 // Phase 12 — mirrors routes/fx.js. Offline-friendly: a small fixed table rather
 // than a live ECB call, so the mock never depends on the network. Unlisted pairs
-// return rate: null, which is exactly what the real route does for e.g. VND and
-// exercises the client's "type the rate yourself" path.
-const MOCK_RATES = { 'EUR->GBP': 0.85565, 'USD->GBP': 0.7912, 'CHF->GBP': 0.9134, 'JPY->GBP': 0.00512 };
+// return rate: null, which is what the real route does for a pair it cannot price
+// (e.g. SEK here), and exercises the client's "type the rate yourself" path.
+const MOCK_RATES = { 'EUR->GBP': 0.85565, 'USD->GBP': 0.7912, 'CHF->GBP': 0.9134, 'JPY->GBP': 0.00512, 'VND->GBP': 0.0000295557 };
 // Mock only: lets a click-through force "rate unavailable" part-way through an entry,
 // which is the Phase 12 bug class Quick Add's trip mode must not reopen.
 let mockFxUnavailable = false;
@@ -1331,7 +1331,9 @@ app.get('/api/fx', (req, res) => {
   if (mockFxUnavailable) return res.json({ rate: null, reason: 'mock-unavailable', from, to });
   const rate = MOCK_RATES[`${from}->${to}`];
   if (!rate) return res.json({ rate: null, reason: 'unsupported-pair', from, to });
-  res.json({ rate, date: todayUTC(), source: 'mock', from, to });
+  // Phase 22: VND pairs come from the backup source in the real route, and say so.
+  const source = from === 'VND' || to === 'VND' ? 'ExchangeRate-API' : 'mock';
+  res.json({ rate, date: todayUTC(), source, from, to });
 });
 
 app.get('/api/goals', (_req, res) => {

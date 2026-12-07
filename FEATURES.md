@@ -98,9 +98,17 @@ alongside purely for display and audit; all three are NULL for an ordinary same-
 - A quiet currency chip sits beside the Amount field in Quick Add, defaulting to the user's own
   currency, so the two-tap path is unchanged for anyone not travelling.
 - Rates come from `GET /api/fx` (Frankfurter / ECB daily, free, no API key), cached per day.
-- **The rate is always editable**, and manual entry is a first-class path, not just a fallback:
-  Frankfurter covers 30 currencies and does **not** include VND, which is one of Trim's five base
-  currencies. An unquotable pair returns `rate: null` and asks the user to type the rate.
+- **VND (Vietnamese dong) is in the expense currency list** (Phase 22, for Alex's Vietnam trip). The
+  ECB publishes no dong rate, so any pair involving a currency in `BACKUP_ONLY_CURRENCIES` (just
+  VND) is priced by a backup source instead: ExchangeRate-API's free open feed
+  (`open.er-api.com/v6/latest/USD`, no key, daily). The rate is a cross through USD to 6
+  significant figures, because that feed rounds to 6 decimal places and quotes VND→GBP directly as
+  a useless 0.00003. Its terms require a credit, so the conversion box shows a small
+  "Rates By Exchange Rate API" link for these pairs. Every other pair still comes from the ECB.
+  A VND trip city is allowed too. Only the two currency codes leave the server.
+- **The rate is always editable**, and manual entry is a first-class path, not just a fallback.
+  An unquotable pair (or either source being down) returns `rate: null` and asks the user to type
+  the rate.
 - **The server derives the stored amount** from original × rate and ignores whatever `amount` the
   client sent — one figure, one place. See `server/lib/fx.js`.
 - Rounding follows the *base* currency, so a VND-based user never ends up holding 38.50 dong.

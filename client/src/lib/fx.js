@@ -6,15 +6,25 @@
 // about to log. Keep the rounding rule in step with the server's all the same —
 // a preview that differs from the saved value is its own kind of bug.
 
-// The currencies Frankfurter (ECB) quotes, which is what /api/fx can price.
-// A user's own base currency is always offered too, even if it is not here —
-// VND is a Trim base currency but has no ECB rate, so it needs a typed rate.
+// The currencies /api/fx can price: the ~30 Frankfurter (ECB) quotes, plus the
+// BACKUP_ONLY ones below. A user's own base currency is always offered too.
+// Mirrors QUOTABLE_CURRENCIES in server/lib/fx.js (server test fails on drift).
 export const QUOTABLE_CURRENCIES = [
   'AUD', 'BGN', 'BRL', 'CAD', 'CHF', 'CNY', 'CZK', 'DKK', 'EUR', 'GBP',
   'HKD', 'HUF', 'IDR', 'ILS', 'INR', 'ISK', 'JPY', 'KRW', 'MXN', 'MYR',
   'NOK', 'NZD', 'PHP', 'PLN', 'RON', 'SEK', 'SGD', 'THB', 'TRY', 'USD',
-  'ZAR',
+  'VND', 'ZAR',
 ];
+
+// Phase 22 — the ECB publishes no rate for these, so /api/fx gets them from
+// ExchangeRate-API's free feed, whose terms require a visible credit wherever
+// its rates are used. Mirrors BACKUP_ONLY_CURRENCIES in server/lib/fx.js.
+export const BACKUP_ONLY_CURRENCIES = ['VND'];
+
+/** True when a pair's rate comes from the backup source, so its credit shows. */
+export function usesBackupRates(from, to) {
+  return BACKUP_ONLY_CURRENCIES.includes(from) || BACKUP_ONLY_CURRENCIES.includes(to);
+}
 
 const ZERO_DECIMAL = new Set(['VND', 'JPY', 'KRW', 'ISK', 'CLP', 'HUF']);
 

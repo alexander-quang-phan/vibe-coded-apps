@@ -388,11 +388,17 @@ export function runTripsRouteSuite(phase) {
 
   test(`${label} POST /: a stop currency must be quotable or the user's own`, async () => {
     await run(async (_db, http) => {
+      // CLP (Chilean peso): neither source Trim uses can price it.
+      const clp = await http.send('POST', '/', newTrip({
+        stops: [{ name: 'Santiago', startDate: day(10), endDate: day(11), currency: 'CLP' }],
+      }));
+      assert.equal(clp.status, 400);
+      assert.match(clp.body.error, /CLP/);
+      // Phase 22: VND is priced by the backup source, so a GBP user may set a VND city.
       const vnd = await http.send('POST', '/', newTrip({
         stops: [{ name: 'Hanoi', startDate: day(10), endDate: day(11), currency: 'VND' }],
       }));
-      assert.equal(vnd.status, 400);
-      assert.match(vnd.body.error, /VND/);
+      assert.equal(vnd.status, 201, 'a GBP-based user can set a VND stop');
       const chf = await http.send('POST', '/', newTrip({
         stops: [{ name: 'Bern', startDate: day(10), endDate: day(11), currency: 'CHF' }],
       }));

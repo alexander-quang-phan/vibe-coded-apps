@@ -1,6 +1,12 @@
 # Chat Handoff — updated 2026-11-18 (TRIPS + ROUND 2 LIVE; encryption still off)
 
 ## DUAL-AGENT BATON  (both models: update this the MOMENT you finish work)
+- Latest (7 Dec): **VND is now an expense currency, converting to GBP automatically** (BUILD_PLAN Phase 22).
+                  Committed on `main`, **not yet deployed**.
+                  - **What changed:** server (`/api/fx` gets VND pairs from ExchangeRate-API's free feed, since the
+                    ECB has no dong rate) and client (VND in the currency list, plus the feed's required credit).
+                    No migration.
+                  - **Deploy order:** trim-api first, then client. Single-model change (Claude Code); not red-teamed.
 - Latest (3 Dec): **the public Payday Gap Planner is LIVE** at https://trim-budget.vercel.app/payday-gap/
                   (BUILD_PLAN Phase 21).
                   - **What changed:** a static page only, with no server change and no migration. It stores nothing

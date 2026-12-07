@@ -30,12 +30,42 @@ const SYMBOLS = {
 
 // The currencies /api/fx can price, for checking a trip stop's currency. Mirrors
 // QUOTABLE_CURRENCIES in client/src/lib/fx.js; test/fx.test.js fails if they differ.
+// All but the BACKUP_ONLY ones come from the ECB; those come from the backup source.
 export const QUOTABLE_CURRENCIES = [
   'AUD', 'BGN', 'BRL', 'CAD', 'CHF', 'CNY', 'CZK', 'DKK', 'EUR', 'GBP',
   'HKD', 'HUF', 'IDR', 'ILS', 'INR', 'ISK', 'JPY', 'KRW', 'MXN', 'MYR',
   'NOK', 'NZD', 'PHP', 'PLN', 'RON', 'SEK', 'SGD', 'THB', 'TRY', 'USD',
-  'ZAR',
+  'VND', 'ZAR',
 ];
+
+// Phase 22 — currencies the ECB does not publish, priced by the backup source
+// (ExchangeRate-API's free open feed) instead. Mirrors BACKUP_ONLY_CURRENCIES in
+// client/src/lib/fx.js, which shows that source's required credit for these.
+export const BACKUP_ONLY_CURRENCIES = ['VND'];
+
+/**
+ * The rate for one pair out of the backup source's USD-based table.
+ *
+ * Read as a cross rate through USD, never as a direct quote: the feed rounds
+ * every figure to 6 decimal places, so asking it for VND->GBP directly gives
+ * 0.00003 (one significant figure, about 1.5% off). USD->GBP (0.770316) and
+ * USD->VND (26063.174101) both keep six or more significant figures, so the
+ * cross is accurate to about one part in a million.
+ *
+ * @param {unknown} body the parsed JSON from open.er-api.com/v6/latest/USD
+ * @returns {number|null} units of `to` per 1 `from`, to 6 significant figures,
+ *   or null if the table is malformed or lacks either currency
+ */
+export function crossRateFromUsdTable(body, from, to) {
+  if (!body || body.result !== 'success' || body.base_code !== 'USD') return null;
+  const perUsd = (code) => (code === 'USD' ? 1 : body.rates?.[code]);
+  const f = perUsd(from);
+  const t = perUsd(to);
+  if (typeof f !== 'number' || typeof t !== 'number') return null;
+  if (!Number.isFinite(f) || !Number.isFinite(t) || f <= 0 || t <= 0) return null;
+  const rate = Number((t / f).toPrecision(6));
+  return Number.isFinite(rate) && rate > 0 ? rate : null;
+}
 
 /** Minor-unit count for a currency. Unknown codes get the common case. */
 export function decimalsFor(currency) {

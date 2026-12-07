@@ -1,7 +1,7 @@
 import { Loader2, TriangleAlert } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { formatMoney } from '@/lib/format';
-import { currencyOptions, previewConvert } from '@/lib/fx';
+import { currencyOptions, previewConvert, usesBackupRates } from '@/lib/fx';
 import { cn } from '@/lib/utils';
 
 /**
@@ -98,6 +98,20 @@ export function ConversionLine({
           {baseCurrency} per 1 {entryCurrency}
         </span>
       </div>
+
+      {usesBackupRates(entryCurrency, baseCurrency) ? (
+        // Required by ExchangeRate-API's free terms wherever its rates are used.
+        <p className="text-xs text-muted-foreground">
+          <a
+            href="https://www.exchangerate-api.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline underline-offset-2 hover:text-foreground"
+          >
+            Rates By Exchange Rate API
+          </a>
+        </p>
+      ) : null}
 
       <p className="text-sm font-semibold">
         {converted === null ? (

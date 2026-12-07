@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
+import { BACKUP_ONLY_CURRENCIES, crossRateFromUsdTable } from '../lib/fx.js';
 
 const router = Router();
 
@@ -10,6 +11,16 @@ const router = Router();
 // not an error: the client falls back to letting the user type the rate.
 const PROVIDER = 'https://api.frankfurter.dev/v1/latest';
 const PROVIDER_NAME = 'ECB via Frankfurter';
+
+// Phase 22 — the backup source, used ONLY for pairs involving a currency the ECB
+// does not publish (BACKUP_ONLY_CURRENCIES: VND, for Alex's Vietnam trip). Every
+// other pair still comes from the ECB exactly as before. ExchangeRate-API's open
+// feed: free, no key, updated once a day. Its terms require a visible credit,
+// which the client's ConversionLine shows for these pairs. Only two currency
+// codes ever leave the server in this request — nothing about the user.
+const BACKUP_PROVIDER = 'https://open.er-api.com/v6/latest/USD';
+const BACKUP_NAME = 'ExchangeRate-API';
+let backupTable = null; // { body, fetchedOn } — the whole USD table, one fetch a day
 
 const querySchema = z.object({
   from: z.string().regex(/^[A-Za-z]{3}$/, 'Expected a 3-letter currency code'),
@@ -47,7 +58,11 @@ router.get('/', async (req, res, next) => {
     const key = `${from}->${to}`;
     const hit = cache.get(key);
     if (hit && hit.fetchedOn === todayUTC()) {
-      return res.json({ rate: hit.rate, date: hit.date, source: PROVIDER_NAME, from, to });
+      return res.json({ rate: hit.rate, date: hit.date, source: hit.source, from, to });
+    }
+
+    if (BACKUP_ONLY_CURRENCIES.includes(from) || BACKUP_ONLY_CURRENCIES.includes(to)) {
+      return res.json(await backupRate(from, to, key));
     }
 
     // Never let a slow third party hold a request open — the user is mid-typing.
@@ -82,11 +97,47 @@ router.get('/', async (req, res, next) => {
     }
 
     const date = typeof body.date === 'string' ? body.date : todayUTC();
-    cache.set(key, { rate, date, fetchedOn: todayUTC() });
+    cache.set(key, { rate, date, source: PROVIDER_NAME, fetchedOn: todayUTC() });
     res.json({ rate, date, source: PROVIDER_NAME, from, to });
   } catch (err) {
     next(err);
   }
 });
+
+// Same contract as the ECB path: a rate, or `rate: null` with a reason so the
+// client offers the typed-rate path. Never throws for an upstream problem.
+async function backupRate(from, to, key) {
+  if (!backupTable || backupTable.fetchedOn !== todayUTC()) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 4000);
+    let upstream;
+    try {
+      upstream = await fetch(BACKUP_PROVIDER, {
+        signal: controller.signal,
+        headers: { accept: 'application/json' },
+      });
+    } catch {
+      return { rate: null, reason: 'unreachable', from, to };
+    } finally {
+      clearTimeout(timeout);
+    }
+    if (!upstream.ok) return { rate: null, reason: 'provider-error', from, to };
+    let body;
+    try {
+      body = await upstream.json();
+    } catch {
+      return { rate: null, reason: 'provider-error', from, to };
+    }
+    if (body?.result !== 'success') return { rate: null, reason: 'provider-error', from, to };
+    backupTable = { body, fetchedOn: todayUTC() };
+  }
+
+  const rate = crossRateFromUsdTable(backupTable.body, from, to);
+  if (rate === null) return { rate: null, reason: 'unsupported-pair', from, to };
+  const unix = backupTable.body.time_last_update_unix;
+  const date = Number.isFinite(unix) ? new Date(unix * 1000).toISOString().slice(0, 10) : todayUTC();
+  cache.set(key, { rate, date, source: BACKUP_NAME, fetchedOn: todayUTC() });
+  return { rate, date, source: BACKUP_NAME, from, to };
+}
 
 export default router;
