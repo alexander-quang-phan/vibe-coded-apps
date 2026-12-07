@@ -1435,7 +1435,7 @@ FEATURES.md → Public tools, and SECURITY.md → the third `innerHTML` exceptio
       localStorage, sessionStorage or cookies.
   - **Rollback:** promote client `trim-budget-gn6bldvl2…`.
 
-## Phase 22 — VND as an expense currency, with a backup rate source — BUILT 2026-12-07, NOT DEPLOYED
+## Phase 22 — VND as an expense currency, with a backup rate source — SHIPPED AND LIVE 2026-12-07
 
 **What Alex asked (7 Dec):** "Add VND to list of currencies for expenses. I will be in Vietnam and I will be
 spending in VND so I need the conversion from VND to GBP." The ECB feed has no dong rate, so he chose a backup
@@ -1456,7 +1456,14 @@ source (ExchangeRate-API's free feed) over typing the rate each time.
 - **Known, accepted:** `fx_rate` is `numeric(18,8)`, so a dong rate is stored as 0.00002956 (4 significant
   figures). The stored £ amount is computed from the full rate first, so totals are right; only the "at …" audit
   line can differ from the amount by about a penny on a very large figure.
-- [ ] **22.5** Deploy: API first (the client's VND option needs the route), then client. No migration.
+- [x] **22.5** Shipped 2026-12-07 on Alex's "Yes, deploy now". No migration.
+  - `main` pushed at `1f05491` (nothing else was waiting). API first: `trim-789ss1btc…`, then client:
+    `trim-budget-7ea8i6x69…`, both Production.
+  - **Checked live:** `trim-api-jade.vercel.app` serves `trim-789ss1btc…`, `/api/health` 200, `/api/fx` 401 without a
+    login (as before). The live client bundle contains the VND list and the "Rates By Exchange Rate API" credit. The
+    login page loads with a clean console; `/leak-finder/`, `/gift-planner/`, `/payday-gap/` return 200.
+  - **Not checked live:** a real VND entry, which needs Alex's login.
+  - **Rollback:** promote trim-api `trim-2l68yz48s…` and client `trim-budget-2jpm5b7an…`.
 
 ## Deferred further (flagged in FEATURES.md, don't start without explicit ask)
 

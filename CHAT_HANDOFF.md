@@ -2,11 +2,13 @@
 
 ## DUAL-AGENT BATON  (both models: update this the MOMENT you finish work)
 - Latest (7 Dec): **VND is now an expense currency, converting to GBP automatically** (BUILD_PLAN Phase 22).
-                  Committed on `main`, **not yet deployed**.
+                  **LIVE**: trim-api `trim-789ss1btc…`, then client `trim-budget-7ea8i6x69…` (`main` at `1f05491`).
                   - **What changed:** server (`/api/fx` gets VND pairs from ExchangeRate-API's free feed, since the
                     ECB has no dong rate) and client (VND in the currency list, plus the feed's required credit).
                     No migration.
-                  - **Deploy order:** trim-api first, then client. Single-model change (Claude Code); not red-teamed.
+                  - **Rollback:** promote trim-api `trim-2l68yz48s…` and client `trim-budget-2jpm5b7an…`.
+                  - **Up next, Alex:** log one real dong expense and compare the £ figure with his bank.
+                  - Single-model change (Claude Code); not red-teamed.
 - Latest (3 Dec): **the public Payday Gap Planner is LIVE** at https://trim-budget.vercel.app/payday-gap/
                   (BUILD_PLAN Phase 21).
                   - **What changed:** a static page only, with no server change and no migration. It stores nothing
